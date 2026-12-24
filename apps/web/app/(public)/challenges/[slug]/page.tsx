@@ -20,6 +20,7 @@ import { hydrateListings } from "@/lib/db/durable"
 import { countVisibleProfilesByChallenge } from "@/lib/db/profiles"
 import { canViewProgrammeRoster } from "@/lib/challenges/membership"
 import { AccessRequestForm } from "@/components/access-request-form"
+import { ClosedProgrammeAtlas } from "@/components/closed-programme-atlas"
 import type { T } from "@/lib/i18n"
 
 export const dynamic = "force-dynamic"
@@ -172,6 +173,9 @@ export default async function ChallengePage({
             signedIn={Boolean(session)}
           />
         </section>
+      ) : null}
+      {challenge.status === "closed" && !maySeeRoster ? (
+        <ClosedProgrammeAtlas t={t} signedIn={Boolean(session)} />
       ) : null}
     </div>
   )
