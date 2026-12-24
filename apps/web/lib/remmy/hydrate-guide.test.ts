@@ -134,6 +134,12 @@ describe("Remmy guide hydration", () => {
     ])
   })
 
+  it("hides a closed programme from someone who did not join it", async () => {
+    const ctx = await buildGuideContext(holder, "outsider@example.org")
+    expect(ctx.match_count).toBe(0)
+    expect(ctx.top_matches).toEqual([])
+  })
+
   it("drops unresolvable invent-y other_ids", async () => {
     const parts = await hydrateGuideIntents(holder, [
       { type: "explain_match", other_id: "not-a-real-id", org_hint: "zzzz-no-such-org" },

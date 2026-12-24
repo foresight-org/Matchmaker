@@ -57,7 +57,13 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const profile = profiles[0]
   const linkFor = (token: string) => `${origin}/claim/${token}${nextQuery}`
-  const link = linkFor(await issueToken(email, profile?.id))
+  let link: string
+  try {
+    link = linkFor(await issueToken(email, profile?.id))
+  } catch (error) {
+    console.error("[auth] could not record a sign-in link", error)
+    return NextResponse.json({ error: "The email could not be sent. Try again in a few minutes." }, { status: 503 })
+  }
   const kind = profile ? "signin" : "welcome"
   const mail = await sendMagicLink(email, link, kind)
 
@@ -73,7 +79,14 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   // Only reveal on-screen when the inbox did not get the link — otherwise
   // auto-claim burns the token and the emailed button fails.
-  const claimLink = reveal && !mail.sent ? linkFor(await issueToken(email, profile?.id, { shown: true })) : undefined
+  let claimLink: string | undefined
+  if (reveal && !mail.sent) {
+    try {
+      claimLink = linkFor(await issueToken(email, profile?.id, { shown: true }))
+    } catch (error) {
+      console.error("[auth] could not record a shown sign-in link", error)
+    }
+  }
 
   // Said for every address alike, so it does not tell anyone who has an account.
   if (mode === "email" && !mail.sent && !claimLink) {

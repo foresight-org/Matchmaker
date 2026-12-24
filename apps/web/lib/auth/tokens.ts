@@ -137,12 +137,9 @@ export async function consumeToken(token: string): Promise<ConsumeResult> {
   if (parsed.exp < Date.now()) return { ok: false, error: "expired" }
 
   if (durableEnabled()) {
-    const store = getDurableStore()
-    const key = magicKey(trimmed)
-    const record = (await store.getJson(key)) as { usedAt?: string | null } | null
-    if (!record) return { ok: false, error: "invalid" }
-    if (record.usedAt) return { ok: false, error: "used" }
-    await store.putJson(key, JSON.stringify({ usedAt: new Date().toISOString(), expiresAt: new Date(parsed.exp).toISOString() }))
+    const burned = await getDurableStore().takeUnused(magicKey(trimmed), new Date().toISOString())
+    if (burned === "missing") return { ok: false, error: "invalid" }
+    if (burned === "used") return { ok: false, error: "used" }
   }
 
   try {

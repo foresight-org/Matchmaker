@@ -30,4 +30,10 @@ describe("demo unlock", () => {
     expect(demoTokenValid("share-me")).toBe(true)
     expect(demoTokenValid("wrong")).toBe(false)
   })
+
+  it("does not accept the session secret as the preview unlock", () => {
+    vi.stubEnv("SESSION_SECRET", "session-only")
+    vi.stubEnv("PREVIEW_DEMO_SECRET", "")
+    expect(demoTokenValid("session-only")).toBe(false)
+  })
 })
