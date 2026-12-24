@@ -22,11 +22,11 @@ export interface AtlasPerson {
   lookingFor?: string
   profileUrl?: string
   focus: string[]
-  /** Arrives with an account, but stays off every list. */
+  /** Hidden here, so the Atlas keeps them private whatever else happens. */
   hidden: boolean
 }
 
-export type AtlasStatus = "created" | "updated" | "filled" | "unchanged" | "inner" | "same_name" | "invalid"
+export type AtlasStatus = "created" | "updated" | "filled" | "unchanged" | "inner" | "same_name" | "absent" | "invalid"
 
 export interface AtlasSyncResult {
   dryRun: boolean
@@ -67,8 +67,12 @@ async function call<Result>(action: string, body: object, timeoutMs: number): Pr
   return (await response.json()) as Result
 }
 
-export function sendPeople(people: AtlasPerson[], opts: { dryRun?: boolean } = {}): Promise<AtlasSyncResult> {
-  return call("sync", { people, dryRun: opts.dryRun === true }, 45_000)
+/** New people arrive private. `knownOnly` refreshes accounts and never makes one. */
+export function sendPeople(
+  people: AtlasPerson[],
+  opts: { dryRun?: boolean; knownOnly?: boolean } = {},
+): Promise<AtlasSyncResult> {
+  return call("sync", { people, dryRun: opts.dryRun === true, knownOnly: opts.knownOnly === true }, 45_000)
 }
 
 /** `verified` means this browser opened a link from the person's own inbox. */

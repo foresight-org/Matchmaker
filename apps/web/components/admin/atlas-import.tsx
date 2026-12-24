@@ -24,7 +24,7 @@ interface Report {
 
 /** In the order an operator would ask about them. */
 const LINES: Array<[key: string, preview: string, done: string]> = [
-  ["created", "New community accounts", "Community accounts added"],
+  ["created", "New community accounts, private", "Community accounts added, private"],
   ["updated", "Unopened accounts to refresh", "Unopened accounts refreshed"],
   ["filled", "Accounts in use, empty fields to fill", "Accounts in use, empty fields filled"],
   ["unchanged", "Already up to date", "Already up to date"],
@@ -75,8 +75,8 @@ export function AtlasImport() {
   return (
     <div className="px-3 py-3">
       <p className="max-w-2xl text-sm leading-relaxed text-ink-soft">
-        Adds everyone with a profile here to the Atlas as a community account. Organisation contacts and hidden
-        profiles arrive private. No email is sent.
+        Prepares a community account on the Atlas for everyone with a profile here. Every new account is private:
+        nobody on the Atlas sees it until that person opens the Atlas and chooses to be shown. No email is sent.
       </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
