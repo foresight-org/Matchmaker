@@ -1,8 +1,9 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { COMMUNITY_FOCUS, type CommunityFocus } from "@rmm/schema"
+import type { CountryChoice } from "@/lib/community/countries"
 import { useT } from "@/lib/i18n/client"
 
 /**
@@ -12,26 +13,13 @@ import { useT } from "@/lib/i18n/client"
 
 const LOOKING = ["collaborators", "introductions", "not_looking"] as const
 
-/** Codes Intl still names, but that are not current countries. */
-const RETIRED_REGIONS = new Set(["AN", "BU", "CS", "DD", "DY", "FX", "HV", "NH", "RH", "SU", "TP", "VD", "YD", "YU", "ZR"])
-
-function regionCodes(names: Intl.DisplayNames): string[] {
-  const codes: string[] = []
-  for (let a = 65; a <= 90; a++) {
-    for (let b = 65; b <= 90; b++) {
-      const code = String.fromCharCode(a, b)
-      if (RETIRED_REGIONS.has(code)) continue
-      const label = names.of(code)
-      if (label && label !== code) codes.push(code)
-    }
-  }
-  return codes.sort((left, right) => (names.of(left) ?? left).localeCompare(names.of(right) ?? right))
-}
-
 export function CommunityProfileForm({
+  countries,
   initial,
   profileId,
 }: {
+  /** Named on the server, so both renders agree. */
+  countries: readonly CountryChoice[]
   initial?: {
     name: string
     affiliation: string
@@ -48,8 +36,6 @@ export function CommunityProfileForm({
 }) {
   const t = useT()
   const router = useRouter()
-  const names = useMemo(() => new Intl.DisplayNames(["en"], { type: "region" }), [])
-  const countries = useMemo(() => regionCodes(names), [names])
 
   const [name, setName] = useState(initial?.name ?? "")
   const [affiliation, setAffiliation] = useState(initial?.affiliation ?? "")
@@ -131,9 +117,9 @@ export function CommunityProfileForm({
           className="min-h-11 border border-ink bg-paper px-3 text-base font-normal normal-case tracking-normal"
         >
           <option value="">{t("community.country_choose")}</option>
-          {countries.map((code) => (
+          {countries.map(({ code, name: label }) => (
             <option key={code} value={code}>
-              {names.of(code)}
+              {label}
             </option>
           ))}
         </select>

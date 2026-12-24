@@ -14,6 +14,7 @@ import { SignOutButton } from "@/components/sign-out-button"
 import { DeleteAccountPanel } from "@/components/delete-account-panel"
 import { ProfileCompleteChoices } from "@/components/profile-complete-choices"
 import { getJointApplicationOutcome, getProfilesByEmail } from "@/lib/db/profiles"
+import { COMMUNITY_COUNTRIES } from "@/lib/community/countries"
 import { CommunityProfileForm } from "@/components/community-profile-form"
 
 export const dynamic = "force-dynamic"
@@ -85,6 +86,7 @@ export default async function MePage({
       <div className="mt-8">
         {profile.challenge_id === "foresight_community" ? (
           <CommunityProfileForm
+            countries={COMMUNITY_COUNTRIES}
             profileId={profile.id}
             initial={{
               name: profile.org_name,

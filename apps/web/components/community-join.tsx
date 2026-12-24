@@ -1,4 +1,5 @@
 import { getProfilesByEmail } from "@/lib/db/profiles"
+import { COMMUNITY_COUNTRIES } from "@/lib/community/countries"
 import { basicFieldsFromListing } from "@/lib/community/profile"
 import { CommunityProfileForm } from "@/components/community-profile-form"
 
@@ -11,5 +12,5 @@ export function CommunityJoin({ sessionEmail }: { sessionEmail: string }) {
     (profile) => profile.challenge_id !== "foresight_community",
   )
   const initial = previous ? basicFieldsFromListing(previous) : undefined
-  return <CommunityProfileForm initial={initial} />
+  return <CommunityProfileForm countries={COMMUNITY_COUNTRIES} initial={initial} />
 }
