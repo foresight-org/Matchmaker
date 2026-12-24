@@ -22,9 +22,7 @@ export type DemoUnlock = {
 
 function unlockSecret(): string | null {
   const dedicated = process.env.PREVIEW_DEMO_SECRET?.trim()
-  if (dedicated) return dedicated
-  const session = process.env.SESSION_SECRET?.trim()
-  return session && session.length > 0 ? session : null
+  return dedicated && dedicated.length > 0 ? dedicated : null
 }
 
 function sign(payload: string, secret: string): string {

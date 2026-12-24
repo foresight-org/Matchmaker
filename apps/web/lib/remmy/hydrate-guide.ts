@@ -6,6 +6,7 @@ import { templateRationale } from "@/lib/llm/rationale"
 import { nudgeField } from "@/lib/match-nudge"
 import type { GuideIntent } from "@/lib/llm/remmy-guide"
 import type { DirectoryProfile } from "@/lib/api/types"
+import { canViewProgrammeRoster } from "@/lib/challenges/membership"
 
 /** Exactly five slots in chat — people make the connections. */
 export const GUIDE_SHORTLIST_LIMIT = 5
@@ -39,6 +40,10 @@ export type GuidePart =
     }
   | { type: "navigate"; href: string; label_key: string }
 
+async function viewerMaySee(other: Profile, viewerEmail: string): Promise<boolean> {
+  return canViewProgrammeRoster(other.challenge_id, viewerEmail)
+}
+
 function buildCard(subject: Profile, otherId: string, entry: ReturnType<typeof getShortlist>[number]): GuideMatchCard | null {
   const other = getProfileById(otherId)
   if (!other || other.visibility === "hidden") return null
@@ -56,19 +61,29 @@ function buildCard(subject: Profile, otherId: string, entry: ReturnType<typeof g
   }
 }
 
-function shortlistCards(subject: Profile, limit = GUIDE_SHORTLIST_LIMIT): GuideMatchCard[] {
+async function shortlistCards(
+  subject: Profile,
+  viewerEmail: string,
+  limit = GUIDE_SHORTLIST_LIMIT,
+): Promise<GuideMatchCard[]> {
   const rows = getShortlist(subject.id).slice(0, limit)
-  return rows.flatMap((entry) => {
+  const cards: GuideMatchCard[] = []
+  for (const entry of rows) {
+    const other = getProfileById(entry.otherId)
+    if (!other || other.visibility === "hidden") continue
+    if (!(await viewerMaySee(other, viewerEmail))) continue
     const card = buildCard(subject, entry.otherId, entry)
-    return card ? [card] : []
-  })
+    if (card) cards.push(card)
+  }
+  return cards
 }
 
-function resolveOther(
+async function resolveOther(
   subject: Profile,
+  viewerEmail: string,
   intent: { other_id?: string; org_hint?: string },
-): GuideMatchCard | null {
-  const cards = shortlistCards(subject, 10)
+): Promise<GuideMatchCard | null> {
+  const cards = await shortlistCards(subject, viewerEmail, 10)
   if (intent.other_id) {
     const hit = cards.find((c) => c.profile.id === intent.other_id)
     if (hit) return hit
@@ -94,7 +109,11 @@ const NAV_LABELS: Record<string, string> = {
  * Turn untrusted model intents into curated, scorer-backed UI parts.
  * Unknown or unresolvable intents are dropped silently.
  */
-export function hydrateGuideIntents(subject: Profile, intents: GuideIntent[]): GuidePart[] {
+export async function hydrateGuideIntents(
+  subject: Profile,
+  intents: GuideIntent[],
+  viewerEmail = subject.contact_email,
+): Promise<GuidePart[]> {
   const parts: GuidePart[] = []
   const seen = new Set<string>()
 
@@ -102,7 +121,7 @@ export function hydrateGuideIntents(subject: Profile, intents: GuideIntent[]): G
     if (intent.type === "show_matches") {
       if (seen.has("match_shortlist")) continue
       seen.add("match_shortlist")
-      const matches = shortlistCards(subject)
+      const matches = await shortlistCards(subject, viewerEmail)
       parts.push({ type: "match_shortlist", matches })
       if (matches.length === 0 && !seen.has("gaps")) {
         seen.add("gaps")
@@ -118,7 +137,7 @@ export function hydrateGuideIntents(subject: Profile, intents: GuideIntent[]): G
     }
 
     if (intent.type === "explain_match") {
-      const match = resolveOther(subject, intent)
+      const match = await resolveOther(subject, viewerEmail, intent)
       if (!match || seen.has(`detail:${match.profile.id}`)) continue
       seen.add(`detail:${match.profile.id}`)
       parts.push({ type: "match_detail", match })
@@ -126,7 +145,7 @@ export function hydrateGuideIntents(subject: Profile, intents: GuideIntent[]): G
     }
 
     if (intent.type === "compose_intro") {
-      const match = resolveOther(subject, intent)
+      const match = await resolveOther(subject, viewerEmail, intent)
       if (!match || seen.has(`intro:${match.profile.id}`)) continue
       if (!match.profile.open_to_intros) continue
       seen.add(`intro:${match.profile.id}`)
@@ -150,7 +169,7 @@ export function hydrateGuideIntents(subject: Profile, intents: GuideIntent[]): G
         nudge_key: nudgeField(subject),
         completeness: subject.completeness,
         open_to_intros: subject.open_to_intros,
-        match_count: shortlistCards(subject).length,
+        match_count: (await shortlistCards(subject, viewerEmail)).length,
       })
       continue
     }
@@ -171,8 +190,11 @@ export function hydrateGuideIntents(subject: Profile, intents: GuideIntent[]): G
 }
 
 /** Compact context the model may read — redacted, score-backed, no contacts. */
-export function buildGuideContext(subject: Profile): Record<string, unknown> {
-  const matches = shortlistCards(subject).map((m) => ({
+export async function buildGuideContext(
+  subject: Profile,
+  viewerEmail = subject.contact_email,
+): Promise<Record<string, unknown>> {
+  const matches = (await shortlistCards(subject, viewerEmail)).map((m) => ({
     id: m.profile.id,
     org_name: m.profile.org_name,
     kind: m.profile.kind,

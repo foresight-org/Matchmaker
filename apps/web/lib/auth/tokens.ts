@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm"
 import { getDb } from "../db/client"
 import { authTokens } from "../db/schema"
 import { logEvent } from "../db/events"
+import { durableEnabled, getDurableStore } from "../db/durable-store"
 
 /**
  * Magic links are HMAC-signed, like the session cookie. The payload is in
@@ -10,7 +11,8 @@ import { logEvent } from "../db/events"
  * row written when the mail was sent is often missing when they click.
  *
  * We still hash the token into SQLite when we can (local, a warm instance)
- * to catch reuse. A valid signature with no row still succeeds.
+ * to catch reuse. When the durable store is configured, that store is what
+ * makes a link single-use: a signed link with no durable record is refused.
  */
 
 const TOKEN_TTL_HOURS = 24
@@ -68,6 +70,10 @@ function decodeMagic(token: string): MagicPayload | null {
   }
 }
 
+function magicKey(token: string): string {
+  return `matchmaker/magic/${hashToken(token)}.json`
+}
+
 function rememberIssued(token: string, email: string, profileId: string | null, expiresAt: string): void {
   try {
     getDb()
@@ -81,12 +87,16 @@ function rememberIssued(token: string, email: string, profileId: string | null, 
       })
       .run()
   } catch {
-    // Empty /tmp or a unique-hash clash — the signed URL still works.
+    // Empty /tmp or a unique-hash clash. The durable record is what counts in production.
   }
 }
 
 /** Issue a token for an email (optionally bound to a specific profile). */
-export function issueToken(email: string, profileId?: string, opts: { shown?: boolean } = {}): string {
+export async function issueToken(
+  email: string,
+  profileId?: string,
+  opts: { shown?: boolean } = {},
+): Promise<string> {
   const now = Date.now()
   const expiresAt = new Date(now + TOKEN_TTL_HOURS * 60 * 60 * 1000).toISOString()
   const token = encodeMagic({
@@ -99,6 +109,12 @@ export function issueToken(email: string, profileId?: string, opts: { shown?: bo
   })
 
   rememberIssued(token, email, profileId ?? null, expiresAt)
+  if (durableEnabled()) {
+    await getDurableStore().putJson(
+      magicKey(token),
+      JSON.stringify({ usedAt: null, expiresAt }),
+    )
+  }
   logEvent("magic_link_issued", profileId ?? null, {})
   return token
 }
@@ -107,15 +123,31 @@ export type ConsumeResult =
   | { ok: true; email: string; profileId: string | null; verified: boolean }
   | { ok: false; error: "invalid" | "expired" | "used" }
 
-/** Validate a token. Prefer a DB burn when the row is on this instance. */
-export function consumeToken(token: string): ConsumeResult {
-  const parsed = decodeMagic(token.trim())
+/**
+ * Validate a token and burn it.
+ *
+ * With a durable store, the link works once. Without one, SQLite on this
+ * instance is the only burn, and a missing row still accepts a valid signature
+ * so local development keeps working across restarts.
+ */
+export async function consumeToken(token: string): Promise<ConsumeResult> {
+  const trimmed = token.trim()
+  const parsed = decodeMagic(trimmed)
   if (!parsed) return { ok: false, error: "invalid" }
   if (parsed.exp < Date.now()) return { ok: false, error: "expired" }
 
+  if (durableEnabled()) {
+    const store = getDurableStore()
+    const key = magicKey(trimmed)
+    const record = (await store.getJson(key)) as { usedAt?: string | null } | null
+    if (!record) return { ok: false, error: "invalid" }
+    if (record.usedAt) return { ok: false, error: "used" }
+    await store.putJson(key, JSON.stringify({ usedAt: new Date().toISOString(), expiresAt: new Date(parsed.exp).toISOString() }))
+  }
+
   try {
     const db = getDb()
-    const row = db.select().from(authTokens).where(eq(authTokens.tokenHash, hashToken(token))).get()
+    const row = db.select().from(authTokens).where(eq(authTokens.tokenHash, hashToken(trimmed))).get()
     if (row?.usedAt) return { ok: false, error: "used" }
     if (row) {
       db.update(authTokens)
@@ -124,7 +156,7 @@ export function consumeToken(token: string): ConsumeResult {
         .run()
     }
   } catch {
-    // Cross-instance: no shared SQLite. Signature + expiry are enough.
+    // Local SQLite is best effort. The durable burn above is authoritative when configured.
   }
 
   return { ok: true, email: parsed.email, profileId: parsed.profileId, verified: parsed.shown !== true }

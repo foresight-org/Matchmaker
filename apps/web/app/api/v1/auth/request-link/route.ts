@@ -57,7 +57,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const profile = profiles[0]
   const linkFor = (token: string) => `${origin}/claim/${token}${nextQuery}`
-  const link = linkFor(issueToken(email, profile?.id))
+  const link = linkFor(await issueToken(email, profile?.id))
   const kind = profile ? "signin" : "welcome"
   const mail = await sendMagicLink(email, link, kind)
 
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   // Only reveal on-screen when the inbox did not get the link — otherwise
   // auto-claim burns the token and the emailed button fails.
-  const claimLink = reveal && !mail.sent ? linkFor(issueToken(email, profile?.id, { shown: true })) : undefined
+  const claimLink = reveal && !mail.sent ? linkFor(await issueToken(email, profile?.id, { shown: true })) : undefined
 
   // Said for every address alike, so it does not tell anyone who has an account.
   if (mode === "email" && !mail.sent && !claimLink) {

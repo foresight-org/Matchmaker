@@ -100,8 +100,8 @@ beforeAll(() => {
 })
 
 describe("Remmy guide hydration", () => {
-  it("builds context with redacted top matches and no contacts", () => {
-    const ctx = buildGuideContext(holder)
+  it("builds context with redacted top matches and no contacts", async () => {
+    const ctx = await buildGuideContext(holder)
     const json = JSON.stringify(ctx)
     expect(json).not.toContain("contact_email")
     expect(json).not.toContain("Guide Contact")
@@ -109,8 +109,8 @@ describe("Remmy guide hydration", () => {
     expect((ctx.top_matches as unknown[]).length).toBeLessThanOrEqual(GUIDE_SHORTLIST_LIMIT)
   })
 
-  it("hydrates show_matches into a shortlist part from the scorer", () => {
-    const parts = hydrateGuideIntents(holder, [{ type: "show_matches" }])
+  it("hydrates show_matches into a shortlist part from the scorer", async () => {
+    const parts = await hydrateGuideIntents(holder, [{ type: "show_matches" }])
     expect(parts[0]?.type).toBe("match_shortlist")
     if (parts[0]?.type !== "match_shortlist") return
     expect(parts[0].matches.length).toBeGreaterThan(0)
@@ -118,8 +118,8 @@ describe("Remmy guide hydration", () => {
     expect(parts[0].matches[0]!.score).toBeGreaterThanOrEqual(35)
   })
 
-  it("hydrates compose_intro from an org hint without inventing ids", () => {
-    const parts = hydrateGuideIntents(holder, [
+  it("hydrates compose_intro from an org hint without inventing ids", async () => {
+    const parts = await hydrateGuideIntents(holder, [
       { type: "compose_intro", org_hint: "Guide Team 1", draft_message: "Shall we apply jointly?" },
     ])
     expect(parts).toEqual([
@@ -134,8 +134,8 @@ describe("Remmy guide hydration", () => {
     ])
   })
 
-  it("drops unresolvable invent-y other_ids", () => {
-    const parts = hydrateGuideIntents(holder, [
+  it("drops unresolvable invent-y other_ids", async () => {
+    const parts = await hydrateGuideIntents(holder, [
       { type: "explain_match", other_id: "not-a-real-id", org_hint: "zzzz-no-such-org" },
     ])
     // Falls back to top match when hint misses but shortlist exists — only when

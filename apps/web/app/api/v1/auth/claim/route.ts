@@ -36,7 +36,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     throw e
   }
 
-  const result = consumeToken(input.token)
+  const result = await consumeToken(input.token)
   if (!result.ok) {
     return badRequest("This link is no longer valid. Request a new one.")
   }
