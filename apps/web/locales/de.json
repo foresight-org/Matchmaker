@@ -796,6 +796,7 @@
   "signin.button_reveal": "Anmelden",
   "signin.copy_link_note": "Öffnen Sie den Link zur Anmeldung. Wenn Sie noch kein Profil haben, können Sie danach eines anlegen.",
   "signin.rate_limited": "Zu viele Anfragen. In ein paar Minuten erneut versuchen.",
+  "signin.error_not_sent": "Die Anmelde-E-Mail konnte nicht gesendet werden. Versuchen Sie es in ein paar Minuten erneut.",
   "signin.error_generic": "E-Mail konnte nicht gesendet werden. Bitte erneut versuchen.",
   "signin.error_network": "Der Server war nicht erreichbar. Verbindung prüfen und erneut versuchen.",
   "signin.signing_in": "Wird gesendet…",

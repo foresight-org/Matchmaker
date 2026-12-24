@@ -75,6 +75,11 @@ export async function POST(req: NextRequest): Promise<Response> {
   // auto-claim burns the token and the emailed button fails.
   const claimLink = reveal && !mail.sent ? linkFor(issueToken(email, profile?.id, { shown: true })) : undefined
 
+  // Said for every address alike, so it does not tell anyone who has an account.
+  if (mode === "email" && !mail.sent && !claimLink) {
+    return NextResponse.json({ error: "The email could not be sent. Try again in a few minutes." }, { status: 503 })
+  }
+
   return ok({
     ok: true,
     mode,

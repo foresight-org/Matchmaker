@@ -851,6 +851,7 @@
   "signin.button_reveal": "Sign in",
   "signin.copy_link_note": "Open the link to sign in. If you do not have a profile yet, you can add one after confirming.",
   "signin.rate_limited": "Too many requests. Try again in a few minutes.",
+  "signin.error_not_sent": "The sign-in email could not be sent. Try again in a few minutes.",
   "signin.error_generic": "Could not send the email. Try again.",
   "signin.error_network": "Could not reach the server. Check your connection and try again.",
   "signin.signing_in": "Sending…",

@@ -42,4 +42,18 @@ describe("POST /api/v1/auth/request-link browse", () => {
     expect(body.claim_link).toContain("~")
     expect(body.claim_link).toContain("/claim/")
   })
+
+  it("never hands a link to the person asking when live mail fails", async () => {
+    vi.stubEnv("NODE_ENV", "production")
+    vi.stubEnv("AUTH_REVEAL_LINKS", "true")
+    vi.stubEnv("RESEND_API_KEY", "re_test")
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("quota", { status: 429 })))
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+    const { POST } = await import("@/app/api/v1/auth/request-link/route")
+    const res = await POST(post({ email: "ada@example.org" }))
+    vi.unstubAllGlobals()
+    expect(res.status).toBe(503)
+    expect(JSON.stringify(await res.json())).not.toContain("claim")
+    expect(JSON.stringify(logged.mock.calls)).not.toContain("/claim/")
+  })
 })

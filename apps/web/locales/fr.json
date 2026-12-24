@@ -795,6 +795,7 @@
   "signin.button_reveal": "Se connecter",
   "signin.copy_link_note": "Ouvrez le lien pour vous connecter. Si vous n’avez pas encore de profil, vous pourrez en créer un ensuite.",
   "signin.rate_limited": "Trop de demandes. Réessayez dans quelques minutes.",
+  "signin.error_not_sent": "L’e-mail de connexion n’a pas pu être envoyé. Réessayez dans quelques minutes.",
   "signin.error_generic": "Impossible d’envoyer l’e-mail. Réessayez.",
   "signin.error_network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
   "signin.signing_in": "Envoi…",

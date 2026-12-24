@@ -37,7 +37,8 @@ pnpm dev          # http://localhost:3000
 That is the whole setup. Without `RESEND_API_KEY` or `SMTP_URL`, magic links are
 shown on screen in development (`AUTH_REVEAL_LINKS` defaults on locally). On
 Vercel production, **Resend** sends real mail from `hello@foresightmatchmaker.app`;
-`AUTH_REVEAL_LINKS=true` remains a fallback if delivery fails (link also logged).
+`AUTH_REVEAL_LINKS=true` is ignored there: a link on screen would go to
+whoever typed the address.
 Sign in with any seed contact email (e.g. `a.voss@example.invalid`), or walk through
 **`/register`** to test verify-first signup.
 
