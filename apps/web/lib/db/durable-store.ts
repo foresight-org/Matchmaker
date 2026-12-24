@@ -27,6 +27,11 @@ export interface DurableStore {
   name: DurableBackend
   getJson(key: string): Promise<unknown | null>
   putJson(key: string, body: string): Promise<void>
+  /**
+   * Burn a magic-link record. Succeeds only while `usedAt` is still null,
+   * so two requests cannot both accept the same link.
+   */
+  takeUnused(key: string, usedAt: string): Promise<"taken" | "used" | "missing">
   remove(keys: string[]): Promise<void>
   listRecords(prefix: string): Promise<DurableRecord[]>
 }
@@ -139,6 +144,25 @@ function supabaseStore(): DurableStore {
       )
       fail(`write ${key}`, error)
     },
+    async takeUnused(key, usedAt) {
+      const current = (await this.getJson(key)) as { usedAt?: string | null; expiresAt?: string } | null
+      if (!current) return "missing"
+      if (current.usedAt) return "used"
+      const { data, error } = await supabase()
+        .from(TABLE)
+        .update({
+          value: { ...current, usedAt },
+          updated_at: new Date().toISOString(),
+        })
+        .eq("key", key)
+        .is("value->>usedAt", null)
+        .select("key")
+      fail(`burn ${key}`, error)
+      if (data && data.length > 0) return "taken"
+      const again = (await this.getJson(key)) as { usedAt?: string | null } | null
+      if (!again) return "missing"
+      return "used"
+    },
     async remove(keys) {
       if (keys.length === 0) return
       const { error } = await supabase().from(TABLE).delete().in("key", keys)
@@ -185,6 +209,14 @@ function blobStore(): DurableStore {
     getJson: readBlobJson,
     async putJson(key, body) {
       await put(key, body, BLOB_PUT)
+    },
+    async takeUnused(key, usedAt) {
+      const current = (await readBlobJson(key)) as { usedAt?: string | null; expiresAt?: string } | null
+      if (!current) return "missing"
+      if (current.usedAt) return "used"
+      await put(key, JSON.stringify({ ...current, usedAt }), BLOB_PUT)
+      const again = (await readBlobJson(key)) as { usedAt?: string | null } | null
+      return again?.usedAt === usedAt ? "taken" : "used"
     },
     async remove(keys) {
       if (keys.length === 0) return

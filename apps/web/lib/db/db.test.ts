@@ -371,7 +371,7 @@ describe("intro flow", () => {
 })
 
 describe("GDPR profile erasure", () => {
-  it("hard-deletes the profile and every record that names it", () => {
+  it("hard-deletes the profile and every record that names it", async () => {
     const doomed = makeAiTeam(99, {
       slug: "doomed-team",
       contact_email: "doomed@example.org",
@@ -379,7 +379,7 @@ describe("GDPR profile erasure", () => {
     })
     const peer = makeDataHolder(99, { slug: "doomed-peer" })
     expect(requestIntro(doomed.id, peer.id, "Please erase me after.").ok).toBe(true)
-    issueToken("doomed@example.org", doomed.id)
+    await issueToken("doomed@example.org", doomed.id)
 
     expect(deleteProfile(doomed.id)).toBe(true)
     expect(getProfileById(doomed.id)).toBeNull()

@@ -72,8 +72,13 @@ export async function grantAdminCookie(): Promise<void> {
 export async function isAdmin(): Promise<boolean> {
   const secret = adminSecret()
   if (!secret) return false
-  const jar = await cookies()
-  const value = jar.get(ADMIN_COOKIE)?.value
+  let value: string | undefined
+  try {
+    const jar = await cookies()
+    value = jar.get(ADMIN_COOKIE)?.value
+  } catch {
+    return false
+  }
   if (!value) return false
   const expected = adminCookieValue(secret)
   const a = Buffer.from(value)

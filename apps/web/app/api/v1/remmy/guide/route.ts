@@ -69,7 +69,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return badRequest("The last message must be from the user.")
   }
 
-  const context = buildGuideContext(subject)
+  const context = await buildGuideContext(subject, session.email)
   const turn = await remmyGuideTurn({
     messages: parsed.data.messages,
     contextJson: JSON.stringify(context).slice(0, 8000),
@@ -85,7 +85,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     intents = [{ type: "show_matches" }]
   }
 
-  const parts = hydrateGuideIntents(subject, intents)
+  const parts = await hydrateGuideIntents(subject, intents, session.email)
 
   logEvent("remmy_turn", subject.id, {
     mode: "guide",

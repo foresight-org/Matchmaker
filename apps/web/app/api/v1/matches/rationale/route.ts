@@ -8,6 +8,7 @@ import { findOwnedProfile } from "@/lib/auth/live-session"
 import { getShortlist } from "@/lib/db/matches"
 import { llmEnabled } from "@/lib/llm/client"
 import { explainMatch, templateRationale } from "@/lib/llm/rationale"
+import { canViewProgrammeRoster } from "@/lib/challenges/membership"
 
 export const dynamic = "force-dynamic"
 
@@ -39,6 +40,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   await restoreOwnedProfile(entry.otherId, session.email)
   const other = getProfileById(entry.otherId)
   if (!other) return notFound()
+  if (!(await canViewProgrammeRoster(other.challenge_id, session.email))) return notFound()
 
   const input = {
     subjectName: subject.org_name,

@@ -201,7 +201,8 @@ export async function sendMagicLink(
   kind: AuthEmailKind = "signin",
 ): Promise<MailResult> {
   if (!mailConfigured()) {
-    console.info(`[auth] magic link for ${email}: ${link}`)
+    if (process.env.NODE_ENV === "production") console.error("[auth] mail is not configured; a sign-in link was not sent")
+    else console.info(`[auth] magic link for ${email}: ${link}`)
     return { sent: false, reason: "no_smtp" }
   }
 
