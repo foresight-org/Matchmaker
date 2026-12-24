@@ -7,8 +7,8 @@ A directory where people in the Foresight community find collaborators. Live at 
 ## What it does
 
 - **One open directory.** Anyone can join Foresight community matchmaking with a short profile: name, country, focus areas, and a line about their work. People match when they share a focus area.
-- **Closed programmes stay as archives.** Recoding Medicine and the Founder & Funder Mixer remain listed with their dates and how many people took part. Their people are visible only to those who joined while the programme was open.
-- **Introductions are mutual.** Contact details are shared only after both people accept.
+- **Closed programmes stay as archives.** Recoding Medicine and the Founder & Funder Mixer remain listed with their dates and how many people took part. Their people are visible to those who joined while the programme was open, to people granted access, and to the operator.
+- **Contact is direct.** A signed-in member sees an email only when its owner chose to show it. Sending an introduction emails both people and records both contact details straight away. The contact name and role stay off the directory.
 - **Linked to the Atlas.** A member can open [Foresight Atlas](https://atlas.foresight.org) from their account. The account there starts private until they choose to be shown.
 - **English, German, and French.**
 
@@ -42,7 +42,7 @@ pnpm typecheck
 
 Matching uses fixed rules, with no model in the path. Remmy, the optional profile helper, runs on Foresight's own servers and only fills in the form. Nothing is published until the person submits it.
 
-The public contract is `GET /api/v1/directory.json`, which returns only profiles marked public, and never contact details. The full route list is in [`apps/web/public/openapi.json`](apps/web/public/openapi.json).
+`GET /api/v1/directory.json` is the machine-readable directory. It needs a signed-in session. It includes an email only when that person chose to show it, and never a contact name or role. The full route list is in [`apps/web/public/openapi.json`](apps/web/public/openapi.json).
 
 ## Deploy
 
