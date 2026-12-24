@@ -78,6 +78,9 @@ function rowFigure(p: DirectoryProfile, t: ReturnType<typeof useT>): string {
       scale: enumLabel(t, "n_subjects", biggest),
     })
   }
+  if (p.challenge_id === "foresight_community") {
+    return (p.focus_areas ?? []).map((area) => t(`enum.focus.${area}`)).join(", ")
+  }
   if (p.team_size) return t("directory.team_figure", { size: enumLabel(t, "team_size", p.team_size) })
   return ""
 }

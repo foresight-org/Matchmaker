@@ -4,7 +4,8 @@ import { getT } from "@/lib/i18n/server"
 import { getSession } from "@/lib/auth/session"
 import { peekLiveSession } from "@/lib/auth/live-session"
 import { signInHref } from "@/lib/auth/next-path"
-import { directoryHref, isApplicationChallenge, listingOnDisplay } from "@/lib/challenges/catalog"
+import { directoryHref, isApplicationChallenge } from "@/lib/challenges/catalog"
+import { canViewProgrammeRoster } from "@/lib/challenges/membership"
 import { browseDirectoryPath, requestDemoUnlock, visibleChallenges } from "@/lib/challenges/visibility"
 import { challengeTheme } from "@/lib/challenges/themes"
 import { ProgrammePreviewNotice, ProgrammeStatusTag } from "@/components/programme-status"
@@ -56,11 +57,7 @@ export default async function DirectoryPage({
             return (
               <li key={challenge.id}>
                 <Link
-                  href={
-                    challenge.status === "closed"
-                      ? `/challenges/${challenge.slug}`
-                      : `/api/v1/desk?challenge=${challenge.id}&next=${encodeURIComponent(directoryHref(challenge.id))}`
-                  }
+                  href={`/challenges/${challenge.slug}`}
                   className="block border-2 border-rule-strong bg-paper p-5 hover:bg-paper-shade"
                   style={{ borderLeftWidth: "4px", borderLeftColor: challengeTheme(challenge.id).accent }}
                 >
@@ -69,7 +66,7 @@ export default async function DirectoryPage({
                     <ProgrammeStatusTag challenge={challenge} t={t} />
                   </h2>
                   <p className="mt-2 max-w-xl text-ink-soft">{t(`challenge.${challenge.id}.blurb`)}</p>
-                  {challenge.status !== "closed" && kindCountTotal(counts) > 0 ? (
+                  {kindCountTotal(counts) > 0 ? (
                     <p className="mt-3 tnum text-sm text-ink-soft">
                       {kindCountTotal(counts)} {t("directory.title").toLowerCase()}
                     </p>
@@ -88,7 +85,7 @@ export default async function DirectoryPage({
 
   const { t } = await getT()
 
-  if (!listingOnDisplay(selected.id)) {
+  if (!(await canViewProgrammeRoster(selected.id, session.email))) {
     return (
       <div className="py-6">
         <ProgrammePreviewNotice challenge={selected} t={t} className="mb-6" />
@@ -99,6 +96,13 @@ export default async function DirectoryPage({
           {t(`challenge.${selected.id}.name`)}
         </h1>
         <p className="mt-4 max-w-xl text-ink-soft">{t(`challenge.${selected.id}.intro`)}</p>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft">{t("access.roster_closed")}</p>
+        <Link
+          href={`/challenges/${selected.slug}`}
+          className="mt-6 inline-flex min-h-11 items-center border border-ink px-4 text-sm font-semibold uppercase tracking-wide hover:bg-teal hover:text-paper"
+        >
+          {t("access.request_cta")}
+        </Link>
       </div>
     )
   }

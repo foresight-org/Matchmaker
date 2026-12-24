@@ -18,6 +18,7 @@ import {
 } from "@/lib/challenges/visibility"
 import { isHerePath, ownedListingRedirect, safeNextPath } from "@/lib/auth/next-path"
 import Link from "next/link"
+import { CommunityJoin } from "@/components/community-join"
 
 /**
  * Add a listing. Email must be confirmed first; then Remmy or the form.
@@ -38,7 +39,15 @@ export default async function RegisterPage({
   const live = await peekLiveSession()
   const { challenge, deleted, next: rawNext } = await searchParams
   const returnTo = ownedListingRedirect(rawNext)
-  if (live) {
+  const unlockForJoin = await requestDemoUnlock()
+  const joining = registerableChallengeIdOf(challenge, unlockForJoin)
+  const alreadyJoined =
+    live && joining
+      ? (await import("@/lib/db/profiles")).getProfilesByEmail(live.session.email).some(
+          (profile) => profile.challenge_id === joining,
+        )
+      : Boolean(live)
+  if (live && alreadyJoined) {
     redirect(
       live.needsReconcile ? `${RECONCILE_SESSION_PATH}?next=${encodeURIComponent(returnTo)}` : returnTo,
     )
@@ -120,7 +129,7 @@ export default async function RegisterPage({
       ) : (
         <DirectoryDisclaimer className="mt-6" />
       )}
-      <OneListingNote className="mt-4" />
+      {defaultChallengeId === "foresight_community" ? null : <OneListingNote className="mt-4" />}
       {!remmy && !remmyMaintenance ? (
         <p className="mt-4 max-w-xl text-sm text-ink-soft">{t("register.explainer")}</p>
       ) : null}
@@ -133,6 +142,9 @@ export default async function RegisterPage({
         {t("register.verified_as", { email: session.email })}
       </p>
       <div className="mt-8">
+        {defaultChallengeId === "foresight_community" ? (
+          <CommunityJoin sessionEmail={session.email} />
+        ) : (
         <RegisterEntry
           remmyEnabled={remmy}
           defaultChallengeId={defaultChallengeId}
@@ -140,6 +152,7 @@ export default async function RegisterPage({
           verifiedEmail={session.email}
           afterCreateHref={afterCreateHref}
         />
+        )}
       </div>
     </div>
   )

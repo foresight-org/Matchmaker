@@ -17,6 +17,7 @@ import {
   privacyCapabilityEnum,
   teamSizeEnum,
   challengeIdEnum,
+  communityFocusEnum,
 } from "./enums"
 import { datasetSchema, dataNeedsSchema } from "./dataset"
 
@@ -68,6 +69,11 @@ const sharedProfileFields = {
   linkedin: z.string().url().optional(),
   languages: z.array(languageEnum).default([]),
   looking_for: z.array(lookingForEnum).default([]),
+  /**
+   * Community focus areas. Empty on older programme listings, which never
+   * asked for them. The community directory matches on overlap here.
+   */
+  focus_areas: z.array(communityFocusEnum).default([]),
   looking_for_other: z.string().max(200).optional(),
   application_status: applicationStatusEnum,
   /**

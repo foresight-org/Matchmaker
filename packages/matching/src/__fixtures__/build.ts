@@ -61,6 +61,7 @@ const shared = () => ({
   summary: "Summary.",
   languages: ["en" as const],
   looking_for: ["ai_partner" as const],
+  focus_areas: [] as Profile["focus_areas"],
   application_status: "intend_to_apply" as const,
   parallel_public_funding: "no" as const,
   attending: ["webinar_2026_08_20" as const],

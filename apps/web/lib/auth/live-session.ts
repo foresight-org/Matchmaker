@@ -2,7 +2,7 @@ import { cache } from "react"
 import { redirect } from "next/navigation"
 import type { Profile } from "@rmm/schema"
 import { restoreOwnedProfile, hydrateListings } from "@/lib/db/durable"
-import { getProfileById, getProfilesByEmail } from "@/lib/db/profiles"
+import { getProfileById, primaryProfileForEmail } from "@/lib/db/profiles"
 import { createSession, getSession, touchSession, type Session } from "@/lib/auth/session"
 import { safeNextPath } from "@/lib/auth/next-path"
 
@@ -44,7 +44,7 @@ export function findOwnedProfile(session: Session): Profile | null {
     const profile = getProfileById(session.profileId)
     if (profile && profile.contact_email.toLowerCase() === email) return profile
   }
-  return getProfilesByEmail(session.email)[0] ?? null
+  return primaryProfileForEmail(session.email)
 }
 
 export const peekLiveSession = cache(async function peekLiveSession(): Promise<LiveSession | null> {

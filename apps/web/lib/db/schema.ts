@@ -94,3 +94,33 @@ export const events = sqliteTable(
   },
   (t) => [index("idx_events_type").on(t.type)],
 )
+
+/**
+ * A request to see a closed programme's people. The operator grants or
+ * declines it. One open request per email and programme.
+ */
+export const accessRequests = sqliteTable(
+  "access_requests",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull(),
+    name: text("name").notNull(),
+    challengeId: text("challenge_id").notNull(),
+    message: text("message").notNull(),
+    status: text("status").notNull().default("pending"),
+    createdAt: text("created_at").notNull(),
+    decidedAt: text("decided_at"),
+  },
+  (t) => [index("idx_access_requests_status").on(t.status)],
+)
+
+/** Emails the operator has allowed to see a closed programme's roster. */
+export const accessGrants = sqliteTable(
+  "access_grants",
+  {
+    email: text("email").notNull(),
+    challengeId: text("challenge_id").notNull(),
+    grantedAt: text("granted_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.email, t.challengeId] })],
+)

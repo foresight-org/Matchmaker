@@ -93,6 +93,10 @@ export async function POST(req: NextRequest): Promise<Response> {
   const target = getProfileById(input.to_id)
   if (!sender) return unauthorized()
   if (!target || target.visibility === "hidden") return notFound("That profile does not exist.")
+  const { canViewProgrammeRoster } = await import("@/lib/challenges/membership")
+  if (!(await canViewProgrammeRoster(target.challenge_id, session.email))) {
+    return notFound("That profile does not exist.")
+  }
   if (!target.open_to_intros) {
     return badRequest("This organisation is not accepting introductions.")
   }

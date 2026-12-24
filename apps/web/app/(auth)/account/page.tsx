@@ -76,6 +76,17 @@ export default async function AccountPage() {
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{t("account.listings_body")}</p>
 
+        {listings.some((profile) => profile.challenge_id === "foresight_community") ? null : (
+          <p className="mt-4">
+            <Link
+              href="/register?challenge=foresight_community"
+              className="inline-flex min-h-11 items-center border border-ink bg-mark px-4 text-sm font-semibold uppercase tracking-wide text-mark-ink hover:bg-ink hover:text-paper"
+            >
+              {t("community.join")}
+            </Link>
+          </p>
+        )}
+
         {listings.length === 0 ? (
           <div className="mt-4 border border-rule-strong bg-paper-shade p-4">
             <p className="text-sm leading-relaxed">{t("account.listings_empty")}</p>

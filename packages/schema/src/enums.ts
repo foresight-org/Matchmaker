@@ -37,7 +37,12 @@ export function hasAiCapabilityKind(kind: Kind): boolean {
  * challenge catalog decides that, so a programme can be built and demoed
  * before it launches.
  */
-export const CHALLENGE_ID = ["recoding_medicine", "ai_safety_berlin", "vision_mixer"] as const
+export const CHALLENGE_ID = [
+  "recoding_medicine",
+  "ai_safety_berlin",
+  "vision_mixer",
+  "foresight_community",
+] as const
 export const challengeIdEnum = z.enum(CHALLENGE_ID)
 export type ChallengeId = (typeof CHALLENGE_ID)[number]
 export const DEFAULT_CHALLENGE_ID: ChallengeId = "recoding_medicine"
@@ -53,6 +58,8 @@ const PROGRAMME_KINDS: Record<ChallengeId, readonly Kind[]> = {
   // Founders stay individuals. Capital is stored as an AI-team row so the
   // room board can colour the two sides of the mixer without a new kind.
   vision_mixer: ["individual", "ai_team"],
+  // Open community directory. One person, one basic profile.
+  foresight_community: ["individual"],
 }
 
 /** Form / directory kinds for one programme, in display order. */
@@ -151,6 +158,7 @@ const PROGRAMME_LOOKING_FOR: Record<ChallengeId, readonly LookingFor[]> = {
     "other",
   ],
   vision_mixer: ["collaborators", "join_team", "introductions", "not_looking", "other"],
+  foresight_community: ["collaborators", "introductions", "not_looking", "other"],
 }
 
 /** Looking-for chips for one programme's form, in display order. */
@@ -216,6 +224,7 @@ const PROGRAMME_ATTENDING: Record<ChallengeId, readonly Attending[]> = {
   recoding_medicine: ["event_sept_1", "event_sept_2", "event_sept_3", "remote_only"],
   ai_safety_berlin: ["asb_coworking", "asb_lunch", "asb_talks", "remote_only"],
   vision_mixer: ["vw_mixer"],
+  foresight_community: [],
 }
 
 /** In-person / remote chips for one programme's form. */
@@ -232,6 +241,21 @@ export function isAttendingOfChallenge(value: Attending, challengeId: ChallengeI
   if (value === WEBINAR_ATTENDING) return challengeId === "recoding_medicine"
   return PROGRAMME_ATTENDING[challengeId].includes(value)
 }
+
+/**
+ * Focus areas on a Foresight community profile. These are the five areas
+ * the community directory matches on. Atlas uses its own labels; a later
+ * sync maps these onto that list rather than renaming either side.
+ */
+export const COMMUNITY_FOCUS = [
+  "neurotech",
+  "nanotech",
+  "biotech",
+  "longevity",
+  "space",
+] as const
+export const communityFocusEnum = z.enum(COMMUNITY_FOCUS)
+export type CommunityFocus = (typeof COMMUNITY_FOCUS)[number]
 
 export const VISIBILITY = ["authenticated_only", "public", "hidden"] as const
 export const visibilityEnum = z.enum(VISIBILITY)

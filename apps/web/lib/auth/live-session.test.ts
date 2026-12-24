@@ -8,9 +8,11 @@ vi.mock("next/navigation", () => ({
 
 const getProfileById = vi.fn()
 const getProfilesByEmail = vi.fn()
+const primaryProfileForEmail = vi.fn()
 vi.mock("@/lib/db/profiles", () => ({
   getProfileById: (...args: unknown[]) => getProfileById(...args),
   getProfilesByEmail: (...args: unknown[]) => getProfilesByEmail(...args),
+  primaryProfileForEmail: (...args: unknown[]) => primaryProfileForEmail(...args),
 }))
 
 const restoreOwnedProfile = vi.fn()
@@ -37,6 +39,8 @@ beforeEach(() => {
   destroySession.mockReset()
   getProfileById.mockReset()
   getProfilesByEmail.mockReset()
+  primaryProfileForEmail.mockReset()
+  primaryProfileForEmail.mockImplementation(() => getProfilesByEmail()[0] ?? null)
   getSession.mockReset()
   restoreOwnedProfile.mockReset()
   restoreOwnedProfile.mockResolvedValue(undefined)

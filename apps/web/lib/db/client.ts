@@ -101,6 +101,25 @@ CREATE TABLE IF NOT EXISTS events (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_type ON events(type);
+
+CREATE TABLE IF NOT EXISTS access_requests (
+  id           TEXT PRIMARY KEY,
+  email        TEXT NOT NULL,
+  name         TEXT NOT NULL,
+  challenge_id TEXT NOT NULL,
+  message      TEXT NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'pending',
+  created_at   TEXT NOT NULL,
+  decided_at   TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_access_requests_status ON access_requests(status);
+
+CREATE TABLE IF NOT EXISTS access_grants (
+  email        TEXT NOT NULL,
+  challenge_id TEXT NOT NULL,
+  granted_at   TEXT NOT NULL,
+  PRIMARY KEY (email, challenge_id)
+);
 `
 
 type Db = BetterSQLite3Database<typeof tables>

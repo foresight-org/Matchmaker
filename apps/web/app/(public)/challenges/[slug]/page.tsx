@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { peekLiveSession } from "@/lib/auth/live-session"
+import { getSession } from "@/lib/auth/session"
 import { getT } from "@/lib/i18n/server"
 import {
   CHALLENGES,
@@ -17,6 +18,8 @@ import { ListingCounts } from "@/components/listing-counts"
 import { ProgrammePreviewNotice } from "@/components/programme-status"
 import { hydrateListings } from "@/lib/db/durable"
 import { countVisibleProfilesByChallenge } from "@/lib/db/profiles"
+import { canViewProgrammeRoster } from "@/lib/challenges/membership"
+import { AccessRequestForm } from "@/components/access-request-form"
 import type { T } from "@/lib/i18n"
 
 export const dynamic = "force-dynamic"
@@ -61,11 +64,12 @@ export default async function ChallengePage({
   const challenge = await visibleChallenge(slug)
   if (!challenge) notFound()
 
-  const [{ t }, live] = await Promise.all([getT(), peekLiveSession()])
+  const [{ t }, live, session] = await Promise.all([getT(), peekLiveSession(), getSession()])
   await hydrateListings()
   const byChallenge = countVisibleProfilesByChallenge()
   const counts = byChallenge[challenge.id] ?? { data_holder: 0, ai_team: 0, consortium: 0, individual: 0 }
   const id = challenge.id
+  const maySeeRoster = await canViewProgrammeRoster(id, session?.email ?? null)
 
   const facts = challenge.factKeys.map((key) => [
     t(`${challenge.factsNamespace}.fact_${key}_label`),
@@ -73,7 +77,7 @@ export default async function ChallengePage({
   ]) as ReadonlyArray<readonly [string, string]>
 
   return (
-    <div className="py-8">
+    <div className={`py-8 ${challenge.status === "closed" ? "opacity-90" : ""}`}>
       <ProgrammePreviewNotice challenge={challenge} t={t} className="mb-8" />
 
       <div className="flex flex-wrap items-start gap-5">
@@ -111,7 +115,7 @@ export default async function ChallengePage({
       ) : null}
 
       <div className="mt-8 flex flex-wrap gap-3">
-        {acceptsNewListings(id) ? (
+        {acceptsNewListings(id) || maySeeRoster ? (
           <Link
             href={`/directory?challenge=${challenge.id}`}
             className="inline-flex min-h-12 items-center border border-ink bg-mark px-6 text-base font-semibold uppercase tracking-wide text-mark-ink hover:bg-ink hover:text-paper"
@@ -146,23 +150,29 @@ export default async function ChallengePage({
         ) : null}
       </div>
 
-      {acceptsNewListings(id) ? (
-        <div className="mt-12">
-          <ListingCounts
-            counts={counts}
-            t={t}
-            captionKey={`challenge.${id}.counts_caption`}
-            layout={isApplicationChallenge(id) ? "kinds" : "people"}
-          />
-        </div>
-      ) : null}
+      <div className="mt-12">
+        <ListingCounts
+          counts={counts}
+          t={t}
+          captionKey={`challenge.${id}.counts_caption`}
+          layout={isApplicationChallenge(id) ? "kinds" : "people"}
+        />
+      </div>
 
-      {challenge.status === "closed" ? null : (
-        <>
-          <FactsSection facts={facts} t={t} />
-          <SessionsSection challenge={challenge} t={t} />
-        </>
-      )}
+      <FactsSection facts={facts} t={t} />
+      {challenge.status === "closed" ? null : <SessionsSection challenge={challenge} t={t} />}
+
+      {challenge.status === "closed" && !maySeeRoster ? (
+        <section className="mt-12 max-w-xl border border-rule-strong bg-paper-shade p-4">
+          <h2 className="font-listing text-xl font-bold uppercase">{t("access.title")}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("access.body")}</p>
+          <AccessRequestForm
+            challengeId={challenge.id}
+            returnPath={`/challenges/${challenge.slug}`}
+            signedIn={Boolean(session)}
+          />
+        </section>
+      ) : null}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { getShortlist } from "@/lib/db/matches"
 import { resolveLiveSession } from "@/lib/auth/live-session"
 import { logEvent, flushEvent } from "@/lib/db/events"
 import { templateRationale } from "@/lib/llm/rationale"
+import { canViewProgrammeRoster } from "@/lib/challenges/membership"
 
 export const dynamic = "force-dynamic"
 
@@ -30,27 +31,33 @@ export async function GET(): Promise<Response> {
   const event = logEvent("shortlist_viewed", subject.id, { count: shortlist.length })
   await flushEvent(event)
 
-  const othersVisible = listProfiles().filter((p) => p.id !== subject.id && p.visibility !== "hidden").length
+  const visibleOthers = []
+  for (const profile of listProfiles()) {
+    if (profile.id === subject.id || profile.visibility === "hidden") continue
+    if (!(await canViewProgrammeRoster(profile.challenge_id, live.session.email))) continue
+    visibleOthers.push(profile)
+  }
+  const othersVisible = visibleOthers.length
 
-  const matches = shortlist.flatMap((entry) => {
+  const matches = []
+  for (const entry of shortlist) {
     const other = getProfileById(entry.otherId)
-    if (!other || other.visibility === "hidden") return []
-    return [
-      {
+    if (!other || other.visibility === "hidden") continue
+    if (!(await canViewProgrammeRoster(other.challenge_id, live.session.email))) continue
+    matches.push({
+      score: entry.score,
+      factors: entry.factors,
+      blockers: entry.blockers,
+      computed_at: entry.computedAt,
+      rationale: templateRationale({
+        subjectName: subject.org_name,
+        otherName: other.org_name,
         score: entry.score,
         factors: entry.factors,
-        blockers: entry.blockers,
-        computed_at: entry.computedAt,
-        rationale: templateRationale({
-          subjectName: subject.org_name,
-          otherName: other.org_name,
-          score: entry.score,
-          factors: entry.factors,
-        }),
-        profile: toPublicProfile(other),
-      },
-    ]
-  })
+      }),
+      profile: toPublicProfile(other),
+    })
+  }
 
   return ok({ matches, others_visible: othersVisible })
 }

@@ -60,6 +60,10 @@ export async function GET(_req: NextRequest, { params }: Params): Promise<Respon
   }
 
   if (profile.visibility === "hidden") return notFound("No profile with that id.")
+  const { canViewProgrammeRoster } = await import("@/lib/challenges/membership")
+  if (!(await canViewProgrammeRoster(profile.challenge_id, session.email))) {
+    return notFound("No profile with that id.")
+  }
   return ok({ profile: toPublicProfile(profile) })
 }
 

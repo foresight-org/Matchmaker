@@ -50,6 +50,12 @@ const CHALLENGE_THEMES: Partial<Record<ChallengeId, Partial<ChallengeTheme>>> = 
     rule: "#d2c0b0",
     accent: "#8a4b32",
   },
+  foresight_community: {
+    paper: "#e5f0f6",
+    paperShade: "#d5e6ee",
+    rule: "#b8cdd4",
+    accent: "#2f9f96",
+  },
 }
 
 export function challengeTheme(id: ChallengeId): ChallengeTheme {

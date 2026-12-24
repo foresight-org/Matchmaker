@@ -92,7 +92,7 @@ export default async function LandingPage({
             return (
               <li key={challenge.id}>
                 <div
-                  className="border-2 border-rule-strong bg-paper p-5"
+                  className={`border-2 border-rule-strong bg-paper p-5 ${challenge.status === "closed" ? "opacity-60" : ""}`}
                   style={{ borderLeftWidth: "4px", borderLeftColor: challengeTheme(challenge.id).accent }}
                 >
                   <Link href={`/challenges/${challenge.slug}`} className="block hover:bg-transparent">
@@ -102,13 +102,15 @@ export default async function LandingPage({
                     </h3>
                     <p className="mt-2 max-w-xl text-ink-soft">{t(`challenge.${challenge.id}.blurb`)}</p>
                     <p className="mt-2 text-sm font-semibold uppercase tracking-wide">
-                      {challenge.status === "closed"
-                        ? t("landing.programme_closed_label")
-                        : challenge.deadlineLabel
-                          ? t("landing.programme_deadline", { date: challenge.deadlineLabel })
-                          : t(`challenge.${challenge.id}.cadence`)}
+                      {challenge.status === "closed" && challenge.deadlineLabel
+                        ? challenge.deadlineLabel
+                        : challenge.status === "closed"
+                          ? t("landing.programme_closed_label")
+                          : challenge.deadlineLabel
+                            ? t("landing.programme_deadline", { date: challenge.deadlineLabel })
+                            : t(`challenge.${challenge.id}.cadence`)}
                     </p>
-                    {open && kindCountTotal(counts) > 0 ? (
+                    {kindCountTotal(counts) > 0 || challenge.status === "closed" ? (
                       <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
                         {isApplicationChallenge(challenge.id) ? (
                           <>

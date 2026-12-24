@@ -13,6 +13,7 @@ import { SignOutButton } from "@/components/sign-out-button"
 import { DeleteAccountPanel } from "@/components/delete-account-panel"
 import { ProfileCompleteChoices } from "@/components/profile-complete-choices"
 import { getJointApplicationOutcome } from "@/lib/db/profiles"
+import { CommunityProfileForm } from "@/components/community-profile-form"
 
 export const dynamic = "force-dynamic"
 
@@ -73,11 +74,29 @@ export default async function MePage({
       <OutcomeReport profileId={profile.id} initial={joint} highlight={highlightOutcome} />
 
       <div className="mt-8">
-        <MeEditor
-          profile={profile}
-          remmyEnabled={remmy}
-          remmyMaintenance={remmyConfigured && !remmy}
-        />
+        {profile.challenge_id === "foresight_community" ? (
+          <CommunityProfileForm
+            profileId={profile.id}
+            initial={{
+              name: profile.org_name,
+              affiliation: profile.kind === "individual" ? (profile.affiliation ?? "") : "",
+              country: profile.country,
+              oneLiner: profile.one_liner,
+              summary: profile.summary,
+              website: profile.website ?? "",
+              linkedin: profile.linkedin ?? "",
+              focusAreas: profile.focus_areas,
+              lookingFor: profile.looking_for,
+              openToIntros: profile.open_to_intros,
+            }}
+          />
+        ) : (
+          <MeEditor
+            profile={profile}
+            remmyEnabled={remmy}
+            remmyMaintenance={remmyConfigured && !remmy}
+          />
+        )}
       </div>
 
       <DeleteAccountPanel profileId={profile.id} orgName={profile.org_name} privacyEmail={PRIVACY_EMAIL} />

@@ -14,6 +14,8 @@ import { loadOptOuts, loadSentKeys } from "@/lib/nudge/store"
 import { syncResendListingNudges } from "@/lib/nudge/resend-sync"
 import { durableEnabled } from "@/lib/db/durable-store"
 import { mailConfigured } from "@/lib/auth/mail"
+import { hydrateAccess, listAccessRequests } from "@/lib/db/access"
+import { AccessRequestList } from "@/components/admin/access-requests"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -35,6 +37,8 @@ export default async function AdminHubPage({
   }
 
   await hydrateListings()
+  await hydrateAccess()
+  const accessRequests = listAccessRequests()
   await syncResendListingNudges({ maxPages: 15 })
   // Hub lists only programmes this desk may show publicly — preview
   // programmes stay off so a Recoding Medicine screenshare never leaks ASB.
@@ -85,6 +89,13 @@ export default async function AdminHubPage({
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mt-8 border border-rule-strong">
+        <h2 className="border-b-2 border-rule-strong bg-paper-shade px-3 py-1.5 font-listing text-base font-bold uppercase">
+          Access requests
+        </h2>
+        <AccessRequestList initial={accessRequests} />
       </section>
 
       <OutreachPanel signups={signups} sentKeys={remind.sentKeys} optedOut={remind.optedOut} />

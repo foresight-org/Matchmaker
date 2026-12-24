@@ -19,29 +19,27 @@ import {
 
 describe("browseDirectoryPath", () => {
   it("sends a closed listing to the programme that is actually open", () => {
-    expect(browseDirectoryPath("recoding_medicine")).toBe("/directory?challenge=vision_mixer")
+    expect(browseDirectoryPath("recoding_medicine")).toBe("/directory?challenge=foresight_community")
   })
 
   it("prefers an active desk cookie over the listing programme", () => {
-    expect(browseDirectoryPath("recoding_medicine", null, "vision_mixer")).toBe(
-      "/directory?challenge=vision_mixer",
+    expect(browseDirectoryPath("recoding_medicine", null, "foresight_community")).toBe(
+      "/directory?challenge=foresight_community",
     )
   })
 
   it("falls back when there is no listing yet", () => {
-    const visible = visibleChallenges()
-    if (visible.length === 1) {
-      expect(browseDirectoryPath(null)).toBe(directoryHref(visible[0]!.id))
-    } else {
-      // No listing yet: land on the programme that is open.
-      expect(browseDirectoryPath(null)).toBe("/directory?challenge=vision_mixer")
-    }
+    expect(browseDirectoryPath(null)).toBe("/directory?challenge=foresight_community")
   })
 })
 
 describe("challengeBySlug", () => {
   it("finds AI Safety Berlin by slug", () => {
     expect(challengeBySlug("ai-safety-berlin")?.id).toBe("ai_safety_berlin")
+  })
+
+  it("finds the community directory by slug", () => {
+    expect(challengeBySlug("community")?.id).toBe("foresight_community")
   })
 })
 
@@ -58,15 +56,25 @@ describe("visibility", () => {
     expect(challengeById("recoding_medicine").status).toBe("closed")
   })
 
+  it("closes the Founder and Funder mixer", () => {
+    expect(challengeById("vision_mixer").status).toBe("closed")
+    expect(acceptsNewListings("vision_mixer")).toBe(false)
+  })
+
   it("keeps a closed programme's listings off the directory", () => {
     expect(listingOnDisplay("recoding_medicine")).toBe(false)
     expect(listingOnDisplay("recoding_medicine", true)).toBe(true)
-    expect(listingOnDisplay("vision_mixer")).toBe(true)
+    expect(listingOnDisplay("vision_mixer")).toBe(false)
+    expect(listingOnDisplay("foresight_community")).toBe(true)
   })
 
   it("keeps AI Safety Berlin off the desk entirely", () => {
     expect(isChallengeVisible("ai_safety_berlin")).toBe(false)
-    expect(visibleChallenges().map((c) => c.id)).toEqual(["recoding_medicine", "vision_mixer"])
+    expect(visibleChallenges().map((c) => c.id)).toEqual([
+      "recoding_medicine",
+      "vision_mixer",
+      "foresight_community",
+    ])
   })
 
   it("ignores a demo cookie for an unlisted programme", () => {
@@ -81,12 +89,12 @@ describe("visibility", () => {
     process.env.NEXT_PUBLIC_PREVIEW_PROGRAMMES = "off"
     try {
       const unlock = { programme: "ai_safety_berlin" as const, solo: true }
-      // Live desk: closed archive stays; preview programme stays hidden.
       expect(isChallengeVisible("recoding_medicine", unlock)).toBe(true)
       expect(isChallengeVisible("ai_safety_berlin", unlock)).toBe(false)
       expect(visibleChallenges(unlock).map((c) => c.id)).toEqual([
         "recoding_medicine",
         "vision_mixer",
+        "foresight_community",
       ])
       expect(acceptsNewListings("recoding_medicine")).toBe(false)
     } finally {
@@ -99,17 +107,16 @@ describe("visibility", () => {
 describe("acceptsNewListings", () => {
   it("blocks Recoding Medicine after close", () => {
     expect(acceptsNewListings("recoding_medicine")).toBe(false)
-    expect(openChallenges().map((c) => c.id)).toEqual(["vision_mixer"])
+    expect(openChallenges().map((c) => c.id)).toEqual(["foresight_community"])
   })
 
-  it("offers the live mixer, and not a closed archive, on register", () => {
-    expect(registerableChallengeIdOf("recoding_medicine")).toBe("vision_mixer")
-    expect(registerableChallengeIdOf("vision_mixer")).toBe("vision_mixer")
-    expect(registerableChallengeIds()).toEqual(["vision_mixer"])
+  it("offers the community directory, and not a closed archive, on register", () => {
+    expect(registerableChallengeIdOf("recoding_medicine")).toBe("foresight_community")
+    expect(registerableChallengeIdOf("foresight_community")).toBe("foresight_community")
+    expect(registerableChallengeIds()).toEqual(["foresight_community"])
   })
 
   it("offers a preview programme when it is visible and open", () => {
-    // ASB is preview, not open — still not registerable until flipped.
     expect(acceptsNewListings("ai_safety_berlin")).toBe(false)
   })
 })
@@ -123,5 +130,6 @@ describe("programmeAutoNudge", () => {
   it("mails AI Safety Berlin and any later programme that does not opt out", () => {
     expect(programmeAutoNudge("ai_safety_berlin")).toBe(true)
     expect(programmeAutoNudge("vision_mixer")).toBe(false)
+    expect(programmeAutoNudge("foresight_community")).toBe(false)
   })
 })

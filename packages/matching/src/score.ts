@@ -4,6 +4,7 @@ import { computeBlockers, computePeopleBlockers, hasHardBlocker } from "./blocke
 import { computeFactors, computePeopleFactors, sumFactors } from "./factors"
 import { consortiumIsSeeking } from "./helpers"
 import { isVisionMixer, scoreMixer } from "./mixer"
+import { isCommunityProfile, scoreCommunity } from "./community"
 
 /**
  * Score an ordered pair of profiles. `a` is the viewer, `b` the candidate.
@@ -26,6 +27,7 @@ import { isVisionMixer, scoreMixer } from "./mixer"
  */
 export function score(a: Profile, b: Profile): ScoreResult {
   if (isVisionMixer(a) || isVisionMixer(b)) return scoreMixer(a, b)
+  if (isCommunityProfile(a) || isCommunityProfile(b)) return scoreCommunity(a, b)
 
   if (a.kind === "individual" || b.kind === "individual") {
     const people = orientPeoplePairing(a, b)

@@ -42,7 +42,8 @@ function tokenFromClaimLink(link: string): string {
 }
 
 const listing = {
-  kind: "ai_team",
+  challenge_id: "foresight_community",
+  kind: "individual",
   org_name: "Verified-First Test Lab",
   org_type: "startup",
   country: "DE",
@@ -52,7 +53,7 @@ const listing = {
   looking_for: ["dataset_access"],
   application_status: "intend_to_apply",
   parallel_public_funding: "no",
-  attending: ["webinar_2026_08_20"],
+  attending: [],
   open_to_intros: true,
   visibility: "public",
   contact_name: "Ada",
@@ -77,9 +78,10 @@ const listing = {
 }
 
 const dataHolderListing = {
-  kind: "data_holder" as const,
+  challenge_id: "foresight_community",
+  kind: "individual" as const,
   org_name: "Switch-Type Imaging Bank",
-  org_type: "hospital",
+  org_type: "individual",
   country: "DE",
   one_liner: "Oncology imaging bank after type switch.",
   summary: "Holder listing created after deleting an AI team profile.",
@@ -87,31 +89,27 @@ const dataHolderListing = {
   looking_for: ["ai_partner"],
   application_status: "intend_to_apply",
   parallel_public_funding: "no",
-  attending: ["webinar_2026_08_20"],
+  attending: [],
   open_to_intros: true,
   visibility: "authenticated_only",
   contact_name: "Ada",
   contact_email: "ignored@example.invalid",
   contact_role: "Lead",
-  datasets: [
-    {
-      name: "Regional MRI cohort",
-      modality: ["imaging_mri"],
-      disease_area: ["oncology"],
-      n_subjects: "10k_100k",
-      volume: "1_10tb",
-      longitudinal: true,
-      annotation: "expert_labelled",
-      linkage: ["outcomes"],
-      standards: ["dicom"],
-      readiness: "partially_curated",
-      consent_basis: "broad_consent",
-      access_model: "dua_required",
-      data_can_leave_institution: "yes",
-      ethics_approval: "approved",
-      publicly_describable: true,
-    },
-  ],
+  methods: ["computer_vision"],
+  application_target: ["diagnostics"],
+  domain_expertise: ["oncology"],
+  clinical_partner: "not_needed",
+  regulatory_experience: [],
+  compute: "cloud_budget",
+  privacy_capability: ["can_work_in_tre"],
+  team_size: "1",
+  track_record: [],
+  data_needs: {
+    modality: ["imaging_mri"],
+    disease_area: ["oncology"],
+    linkage_required: [],
+    standards_preferred: [],
+  },
 }
 
 beforeEach(() => {
@@ -188,7 +186,7 @@ describe("verify email before listing", () => {
     const recreated = await profilesPOST(jsonRequest("/api/v1/profiles", "POST", dataHolderListing))
     expect(recreated.status).toBe(201)
     const recreatedBody = (await recreated.json()) as { profile: { kind: string } }
-    expect(recreatedBody.profile.kind).toBe("data_holder")
+    expect(recreatedBody.profile.kind).toBe("individual")
   })
 
   it("issues a real confirmation link when browsing the directory without a listing", async () => {
