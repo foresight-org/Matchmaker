@@ -73,6 +73,6 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const next = city ? `/here/${city}` : "/me"
   const res = NextResponse.redirect(new URL(next, req.nextUrl.origin), 303)
-  await createSession(profileId, email, res.cookies)
+  await createSession(profileId, email, res.cookies, false)
   return res
 }

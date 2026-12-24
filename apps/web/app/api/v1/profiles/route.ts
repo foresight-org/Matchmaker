@@ -5,6 +5,7 @@ import { profileInputSchema } from "@/lib/api/input"
 import { ok, zodError, badRequest, unauthorized, unavailable, forbidden } from "@/lib/api/respond"
 import { getProfilesByEmail, markClaimed, saveProfile, slugFor } from "@/lib/db/profiles"
 import { persistListing, ensureOwnedListing, PERSIST_UNAVAILABLE_MESSAGE } from "@/lib/db/durable"
+import { followOnAtlas } from "@/lib/atlas/sync"
 import { createSession, getSession } from "@/lib/auth/session"
 import { backupProfileByEmail } from "@/lib/ops/profile-backup"
 import { acceptsNewListings, challengeIdOf } from "@/lib/challenges/catalog"
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     await backupProfileByEmail(claimed, "created")
     return res
   }
+  followOnAtlas(session.email)
   const res = ok(
     {
       profile: toPublicProfile(claimed),

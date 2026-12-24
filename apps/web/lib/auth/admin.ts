@@ -6,12 +6,12 @@ import { cookies } from "next/headers"
  * The cookie stores an HMAC of the configured secret, not the secret itself,
  * so it cannot be replayed against a rotated secret.
  *
- * `FSRM2026!` always unlocks /admin, even when ADMIN_SECRET is set to
- * something else. The env value remains valid too.
+ * The repository is public, so the secret lives only in the environment.
+ * Without ADMIN_SECRET a production deploy keeps /admin shut.
  */
 
 const ADMIN_COOKIE = "rmm_admin"
-const DEMO_DEFAULT_SECRET = "FSRM2026!"
+const LOCAL_SECRET = "local-admin"
 
 type CookieJar = {
   set: (
@@ -27,9 +27,10 @@ type CookieJar = {
   ) => unknown
 }
 
-function adminSecret(): string {
+function adminSecret(): string | null {
   const fromEnv = process.env.ADMIN_SECRET?.trim()
-  return fromEnv && fromEnv.length > 0 ? fromEnv : DEMO_DEFAULT_SECRET
+  if (fromEnv) return fromEnv
+  return process.env.NODE_ENV === "production" ? null : LOCAL_SECRET
 }
 
 function secretsEqual(candidate: string, secret: string): boolean {
@@ -54,13 +55,14 @@ function cookieOptions() {
 
 export function verifyAdminSecret(candidate: string): boolean {
   const trimmed = candidate.trim()
-  if (!trimmed) return false
-  return secretsEqual(trimmed, adminSecret()) || secretsEqual(trimmed, DEMO_DEFAULT_SECRET)
+  const secret = adminSecret()
+  return Boolean(trimmed && secret) && secretsEqual(trimmed, secret!)
 }
 
 /** Write the signed admin cookie onto any jar — `cookies()` or a `NextResponse`. */
 export function writeAdminCookie(jar: CookieJar): void {
-  jar.set(ADMIN_COOKIE, adminCookieValue(adminSecret()), cookieOptions())
+  const secret = adminSecret()
+  if (secret) jar.set(ADMIN_COOKIE, adminCookieValue(secret), cookieOptions())
 }
 
 export async function grantAdminCookie(): Promise<void> {
@@ -69,6 +71,7 @@ export async function grantAdminCookie(): Promise<void> {
 
 export async function isAdmin(): Promise<boolean> {
   const secret = adminSecret()
+  if (!secret) return false
   const jar = await cookies()
   const value = jar.get(ADMIN_COOKIE)?.value
   if (!value) return false

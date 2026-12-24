@@ -11,7 +11,12 @@ describe("signed magic links", () => {
     expect(token).toContain("~")
     expect(token).not.toContain(".")
     const result = consumeToken(token)
-    expect(result).toEqual({ ok: true, email: "ada@example.org", profileId: null })
+    expect(result).toEqual({ ok: true, email: "ada@example.org", profileId: null, verified: true })
+  })
+
+  it("does not call the mailbox proven when the link was put on screen", () => {
+    const result = consumeToken(issueToken("ada@example.org", undefined, { shown: true }))
+    expect(result).toMatchObject({ ok: true, verified: false })
   })
 
   it("still works when this instance has no sqlite row", () => {

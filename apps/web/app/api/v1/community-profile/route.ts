@@ -2,6 +2,7 @@ import { NextRequest } from "next/server"
 import { ZodError } from "zod"
 import { toPublicProfile } from "@rmm/schema"
 import { ok, badRequest, unauthorized, forbidden, unavailable, zodError } from "@/lib/api/respond"
+import { followOnAtlas } from "@/lib/atlas/sync"
 import { getSession, createSession } from "@/lib/auth/session"
 import { ensureOwnedListing, persistListing, PERSIST_UNAVAILABLE_MESSAGE } from "@/lib/db/durable"
 import { getProfileById, getProfilesByEmail, markClaimed, saveProfile, slugFor } from "@/lib/db/profiles"
@@ -80,6 +81,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     return res
   }
 
+  followOnAtlas(session.email)
   const res = ok({ profile: toPublicProfile(profile) }, { status: 201 })
   await createSession(profile.id, session.email, res.cookies)
   return res
@@ -131,5 +133,6 @@ export async function PATCH(req: NextRequest): Promise<Response> {
     console.error("[community] persist update failed", { id: profile.id }, error)
     return unavailable(PERSIST_UNAVAILABLE_MESSAGE)
   }
+  followOnAtlas(session.email)
   return ok({ profile: toPublicProfile(profile) })
 }

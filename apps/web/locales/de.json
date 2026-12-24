@@ -912,7 +912,7 @@
   "footer.mail_body": "Was ist passiert:\n\n\nWas Sie erwartet haben:\n\n\nSchritte, falls möglich:\n\n\n---\n{details}\n",
   "footer.challenge_contact": "Fragen zum Programm",
   "privacy.updated": "Zuletzt aktualisiert: {date}",
-  "privacy.intro": "Dieser Hinweis erklärt, wie Foresight Matchmaking personenbezogene Daten verarbeitet. Er gilt nur für dieses Verzeichnis und den Matchmaking-Dienst. Bewerbungen für Recoding Medicine sind ein gesondertes Verfahren auf der offiziellen Programmseite.",
+  "privacy.intro": "Dieser Hinweis erklärt, wie Foresight Matchmaking personenbezogene Daten verarbeitet. Er gilt für dieses Verzeichnis, den Matchmaking-Dienst und das, was mit dem Foresight Atlas geteilt wird. Bewerbungen für Recoding Medicine sind ein gesondertes Verfahren auf der offiziellen Programmseite.",
   "privacy.who_title": "Wer diesen Dienst betreibt",
   "privacy.who_body": "Das Foresight Institute ist alleiniger Betreiber und Verantwortlicher von Foresight Matchmaking, einschließlich Einträgen, Matching, Anmeldung und Vorstellungen. Website: https://foresight.org.\n\nSPRIND ist nicht gemeinsam Verantwortlicher für die in diesem Verzeichnis verarbeiteten Daten.",
   "privacy.independent_title": "Unabhängigkeit von Recoding Medicine",
@@ -1041,5 +1041,17 @@
   "access.body": "Dieses Programm ist geschlossen. Die Personen sind nur sichtbar, wenn Sie damals beigetreten sind oder Zugang erhalten.",
   "access.request_cta": "Zugang anfragen",
   "access.send": "Anfrage senden",
-  "access.sent": "Anfrage gesendet."
+  "access.sent": "Anfrage gesendet.",
+  "atlas.title": "Möchten Sie den Atlas erkunden?",
+  "atlas.body": "Der Atlas ist Foresights Karte der Community. Sie können Personen nachschlagen, kommende Veranstaltungen sehen und ihn mit Claude oder ChatGPT verbinden, um zu fragen, wen Sie treffen könnten. Ihr Profil von hier kommt mit.",
+  "atlas.shown": "Community-Mitglieder im Atlas sehen Ihren Namen, Ihre Zugehörigkeit, Ihr Land, Ihre Schwerpunkte und was Sie über Ihre Arbeit geschrieben haben. Ihre E-Mail wird nicht angezeigt.",
+  "atlas.shown_private": "Dieses Profil wird als privat angelegt. Niemand sonst sieht es, bis Sie das im Atlas ändern. Ihre E-Mail wird nicht angezeigt.",
+  "atlas.open": "Atlas öffnen",
+  "atlas.emailed": "Wir haben einen Anmelde-Link für den Atlas an {email} geschickt. Öffnen Sie ihn, um fortzufahren.",
+  "atlas.review": "Jemand mit Ihrem Namen ist bereits unter einer anderen E-Mail im Atlas. Schreiben Sie an {contact}, dann verbinden wir beide.",
+  "atlas.unavailable": "Der Atlas hat nicht geantwortet. Versuchen Sie es in ein paar Minuten erneut.",
+  "onsite.closed_lead": "Dieses Programm ist beendet.",
+  "onsite.closed_body": "Wer dabei war, kann die anderen weiterhin sehen. Um weitere Menschen rund um Foresight zu treffen, treten Sie dem Community-Verzeichnis bei.",
+  "privacy.atlas_title": "Der Foresight Atlas",
+  "privacy.atlas_body": "Der Foresight Atlas (https://atlas.foresight.org) ist ein eigener Dienst des Foresight Institute: eine Karte der Community und ihrer Veranstaltungen für Mitglieder. Wenn Sie hier ein Profil haben, haben Sie dort auch ein Community-Konto, zugeordnet über Ihre E-Mail-Adresse.\n\nWir kopieren Ihren Namen, Ihre Zugehörigkeit, Ihr Land, Ihre Schwerpunkte, was Sie über Ihre Arbeit geschrieben haben und was Sie suchen. Ein Link wird nur aus einem Community-Profil kopiert, das für Vorstellungen offen ist. Community-Mitglieder im Atlas können diese Angaben sehen. Ihre E-Mail-Adresse dient der Zuordnung und Anmeldung und wird nicht angezeigt.\n\nKontaktpersonen von Organisationen und verborgene Profile werden als privat angelegt. Fellows, Geförderte und Teammitglieder, die bereits im Atlas sind, werden nicht verändert.\n\nDer Atlas führt sein Verzeichnis in Google Sheets. Google verarbeitet diese Daten im Auftrag des Foresight Institute, möglicherweise auch außerhalb der Europäischen Union.\n\nWenn Sie Ihr Profil hier löschen, wird auch ein Atlas-Konto geleert, das Sie nie geöffnet haben. Wenn Sie den Atlas nutzen, können Sie Ihr Profil dort auf privat stellen oder uns um Löschung bitten."
 }

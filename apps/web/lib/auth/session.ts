@@ -39,6 +39,12 @@ export interface Session {
   email: string
   /** Unix ms expiry, embedded and signed. */
   exp: number
+  /**
+   * This browser opened a link that was delivered to the mailbox. Absent when
+   * the link was shown on screen or an operator signed the person in. Only a
+   * proven mailbox may walk into another Foresight app without a new email.
+   */
+  verified?: true
 }
 
 export function hasListing(session: Session): session is Session & { profileId: string } {
@@ -136,11 +142,17 @@ export function clearSessionCookie(jar: SessionCookieJar): void {
   })
 }
 
-export function makeSession(profileId: string | null, email: string, nowMs = Date.now()): Session {
+export function makeSession(
+  profileId: string | null,
+  email: string,
+  nowMs = Date.now(),
+  verified = false,
+): Session {
   return {
     profileId,
     email: email.toLowerCase(),
     exp: nowMs + SESSION_TTL_MS,
+    ...(verified ? { verified } : {}),
   }
 }
 
@@ -153,16 +165,25 @@ export function makeSession(profileId: string | null, email: string, nowMs = Dat
  * stamped on the bytes that actually leave the server — not only Next's
  * mutable request cookie store, which a later `NextResponse.json()` /
  * `redirect()` can fail to copy.
+ *
+ * Signing in says whether the mailbox was proven. Every later rewrite leaves
+ * `verified` out, and the answer carries over for the same address only.
  */
 export async function createSession(
   profileId: string | null,
   email: string,
   jar?: SessionCookieJar,
+  verified?: boolean,
 ): Promise<Session> {
-  const session = makeSession(profileId, email)
+  const session = makeSession(profileId, email, Date.now(), verified ?? (await alreadyVerified(email)))
   writeSessionCookie(await cookies(), session)
   if (jar) writeSessionCookie(jar, session)
   return session
+}
+
+async function alreadyVerified(email: string): Promise<boolean> {
+  const current = await getSession()
+  return current?.verified === true && current.email === email.toLowerCase()
 }
 
 export async function getSession(): Promise<Session | null> {

@@ -6,4 +6,4 @@ if (!email) {
   process.exit(1)
 }
 const profileId = process.argv[3]
-console.log(issueToken(email, profileId))
+console.log(issueToken(email, profileId, { shown: true }))

@@ -1,11 +1,13 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { getSession } from "@/lib/auth/session"
+import { canViewProgrammeRoster } from "@/lib/challenges/membership"
 import { getT } from "@/lib/i18n/server"
 import { publicOrigin } from "@/lib/public-origin"
 import { hydrateEvents, hydrateListings } from "@/lib/db/durable"
 import { listEvents } from "@/lib/db/events"
 import { listProfiles } from "@/lib/db/profiles"
-import { isOnsiteCitySlug } from "@/lib/onsite/cities"
+import { isOnsiteCitySlug, onsiteCity } from "@/lib/onsite/cities"
 import { buildOnsiteFeed } from "@/lib/onsite/feed"
 import { qrSvgMarkup } from "@/lib/onsite/qr"
 import { LiveFeedScreen } from "@/components/onsite/live-feed-screen"
@@ -25,6 +27,8 @@ export const metadata: Metadata = {
  * `?rehearse=2` fills the board locally / on preview deploys so the
  * first-arrivals layout can be judged before anyone checks in. Production
  * ignores it.
+ *
+ * A closed programme's wall is gone for everyone who was not part of it.
  */
 export default async function LiveFeedCityPage({
   params,
@@ -38,6 +42,8 @@ export default async function LiveFeedCityPage({
 
   const { t } = await getT()
   await Promise.all([hydrateListings(), hydrateEvents()])
+  if (!(await canViewProgrammeRoster(onsiteCity(raw)?.challengeId, (await getSession())?.email))) notFound()
+
   const { rehearse } = await searchParams
   const preview = parseRehearseCount(rehearse)
   const feed =

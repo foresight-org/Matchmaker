@@ -11,6 +11,7 @@ import {
   deleteProfile,
 } from "@/lib/db/profiles"
 import { forgetListing, persistListing, loadOwnedListing, ensureOwnedListing, PERSIST_UNAVAILABLE_MESSAGE } from "@/lib/db/durable"
+import { followOnAtlas } from "@/lib/atlas/sync"
 import { getSession, createSession } from "@/lib/auth/session"
 import { isAdmin } from "@/lib/auth/admin"
 import { backupProfileByEmail } from "@/lib/ops/profile-backup"
@@ -145,6 +146,7 @@ export async function PATCH(req: NextRequest, { params }: Params): Promise<Respo
     console.error("[durable] persist after update failed", { id: updated.id }, error)
     return unavailable(PERSIST_UNAVAILABLE_MESSAGE)
   }
+  followOnAtlas(session.email)
   const res = ok({ profile: updated })
   if (session.profileId !== updated.id) {
     await createSession(updated.id, session.email, res.cookies)
@@ -191,6 +193,7 @@ export async function DELETE(req: NextRequest, { params }: Params): Promise<Resp
   } catch (error) {
     console.error("[durable] forget after delete failed", { id: profile.id }, error)
   }
+  followOnAtlas(session.email)
   const res = ok({ deleted: true })
   await createSession(null, session.email, res.cookies)
   return res

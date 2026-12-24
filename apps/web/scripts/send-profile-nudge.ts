@@ -45,7 +45,7 @@ async function loginAndFetch(): Promise<Signup[]> {
     redirect: "manual",
     body: (() => {
       const form = new FormData()
-      form.set("secret", "FSRM2026!")
+      form.set("secret", process.env.ADMIN_SECRET ?? "")
       form.set("next", "/admin")
       return form
     })(),

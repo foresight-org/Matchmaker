@@ -970,7 +970,7 @@
   "footer.mail_body": "What happened:\n\n\nWhat you expected:\n\n\nSteps, if you can:\n\n\n---\n{details}\n",
   "footer.challenge_contact": "Programme questions",
   "privacy.updated": "Last updated: {date}",
-  "privacy.intro": "This notice explains how Foresight Matchmaking processes personal data. It covers this directory and matchmaking service only. Recoding Medicine applications are a separate process on the official programme site.",
+  "privacy.intro": "This notice explains how Foresight Matchmaking processes personal data. It covers this directory and matchmaking service, and what is shared with the Foresight Atlas. Recoding Medicine applications are a separate process on the official programme site.",
   "privacy.who_title": "Who operates this service",
   "privacy.who_body": "Foresight Institute is the sole operator and controller of Foresight Matchmaking, including profiles, matching, sign-in, and introductions. Website: https://foresight.org.\n\nSPRIND is not a joint controller of data processed on this directory.",
   "privacy.independent_title": "Independence from Recoding Medicine",
@@ -1135,5 +1135,17 @@
   "access.send": "Send request",
   "access.sending": "Sending",
   "access.sent": "Request sent. You will hear back if access is granted.",
-  "access.failed": "The request could not be sent."
+  "access.failed": "The request could not be sent.",
+  "atlas.title": "Would you like to explore the Atlas?",
+  "atlas.body": "The Atlas is Foresight’s map of its community. You can look people up, see upcoming events, and connect it to Claude or ChatGPT to ask who to meet. Your profile from here comes with you.",
+  "atlas.shown": "Atlas community members can see your name, affiliation, country, focus areas, and what you wrote about your work. Your email is not shown.",
+  "atlas.shown_private": "This profile is added as private, so nobody else sees it until you change that on the Atlas. Your email is not shown.",
+  "atlas.open": "Open the Atlas",
+  "atlas.emailed": "We sent an Atlas sign-in link to {email}. Open it to continue.",
+  "atlas.review": "Someone with your name is already on the Atlas under another email. Write to {contact} and we will connect the two.",
+  "atlas.unavailable": "The Atlas did not answer. Try again in a few minutes.",
+  "onsite.closed_lead": "This programme has closed.",
+  "onsite.closed_body": "The people who took part can still see each other. To meet others around Foresight, join the community directory.",
+  "privacy.atlas_title": "The Foresight Atlas",
+  "privacy.atlas_body": "The Foresight Atlas (https://atlas.foresight.org) is a separate Foresight Institute service: a members’ map of the community and its events. If you have a profile here, you also have a community account there, matched by your email address.\n\nWe copy your name, affiliation, country, focus areas, what you wrote about your work and what you are looking for. A link is copied only from a community profile that is open to introductions. Community members on the Atlas can see these. Your email address is used to match and sign you in and is not shown.\n\nOrganisation contacts and hidden profiles are added as private. Fellows, grantees, and team members already on the Atlas are not changed.\n\nThe Atlas keeps its directory in Google Sheets, so Google processes this data for Foresight Institute and may do so outside the European Union.\n\nDeleting your profile here also empties an Atlas account you have never opened. If you use the Atlas, you can make your profile private there, or ask us to delete it."
 }

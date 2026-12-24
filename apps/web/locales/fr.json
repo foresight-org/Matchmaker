@@ -911,7 +911,7 @@
   "footer.mail_body": "Ce qui s’est passé :\n\n\nCe que vous attendiez :\n\n\nÉtapes, si possible :\n\n\n---\n{details}\n",
   "footer.challenge_contact": "Questions sur le programme",
   "privacy.updated": "Dernière mise à jour : {date}",
-  "privacy.intro": "Cet avis explique comment Foresight Matchmaking traite les données personnelles. Il couvre uniquement cet annuaire et le service de mise en relation. Les candidatures Recoding Medicine sont une procédure distincte sur le site officiel du programme.",
+  "privacy.intro": "Cet avis explique comment Foresight Matchmaking traite les données personnelles. Il couvre cet annuaire, le service de mise en relation et ce qui est partagé avec l’Atlas de Foresight. Les candidatures Recoding Medicine sont une procédure distincte sur le site officiel du programme.",
   "privacy.who_title": "Qui exploite ce service",
   "privacy.who_body": "Le Foresight Institute est le seul opérateur et responsable de Foresight Matchmaking, y compris les profils, l’appariement, la connexion et les introductions. Site : https://foresight.org.\n\nSPRIND n’est pas responsable conjoint des données traitées dans cet annuaire.",
   "privacy.independent_title": "Indépendance vis-à-vis de Recoding Medicine",
@@ -1041,5 +1041,17 @@
   "access.body": "Ce programme est fermé. Les personnes ne sont visibles que si vous l’avez rejoint, ou si l’accès a été accordé.",
   "access.request_cta": "Demander l’accès",
   "access.send": "Envoyer la demande",
-  "access.sent": "Demande envoyée."
+  "access.sent": "Demande envoyée.",
+  "atlas.title": "Souhaitez-vous explorer l’Atlas ?",
+  "atlas.body": "L’Atlas est la carte de la communauté Foresight. Vous pouvez y chercher des personnes, voir les prochains événements et le connecter à Claude ou ChatGPT pour demander qui rencontrer. Votre profil d’ici vous y suit.",
+  "atlas.shown": "Les membres de la communauté sur l’Atlas voient votre nom, votre affiliation, votre pays, vos domaines et ce que vous avez écrit sur votre travail. Votre e-mail n’est pas affiché.",
+  "atlas.shown_private": "Ce profil est ajouté en privé : personne d’autre ne le voit tant que vous ne changez pas ce réglage sur l’Atlas. Votre e-mail n’est pas affiché.",
+  "atlas.open": "Ouvrir l’Atlas",
+  "atlas.emailed": "Nous avons envoyé un lien de connexion à l’Atlas à {email}. Ouvrez-le pour continuer.",
+  "atlas.review": "Une personne portant votre nom est déjà sur l’Atlas avec un autre e-mail. Écrivez à {contact} et nous relierons les deux.",
+  "atlas.unavailable": "L’Atlas n’a pas répondu. Réessayez dans quelques minutes.",
+  "onsite.closed_lead": "Ce programme est terminé.",
+  "onsite.closed_body": "Les personnes qui y ont participé peuvent toujours se voir. Pour rencontrer d’autres personnes autour de Foresight, rejoignez l’annuaire de la communauté.",
+  "privacy.atlas_title": "L’Atlas de Foresight",
+  "privacy.atlas_body": "L’Atlas de Foresight (https://atlas.foresight.org) est un service distinct du Foresight Institute : une carte de la communauté et de ses événements, réservée aux membres. Si vous avez un profil ici, vous y avez aussi un compte communauté, associé par votre adresse e-mail.\n\nNous copions votre nom, votre affiliation, votre pays, vos domaines, ce que vous avez écrit sur votre travail et ce que vous recherchez. Un lien n’est copié que depuis un profil communauté ouvert aux mises en relation. Les membres de la communauté sur l’Atlas peuvent voir ces informations. Votre adresse e-mail sert à vous associer et à vous connecter, et n’est pas affichée.\n\nLes contacts d’organisations et les profils masqués sont ajoutés en privé. Les fellows, lauréats et membres de l’équipe déjà présents sur l’Atlas ne sont pas modifiés.\n\nL’Atlas conserve son annuaire dans Google Sheets. Google traite donc ces données pour le Foresight Institute, éventuellement hors de l’Union européenne.\n\nSupprimer votre profil ici vide aussi un compte Atlas que vous n’avez jamais ouvert. Si vous utilisez l’Atlas, vous pouvez y rendre votre profil privé ou nous demander de le supprimer."
 }

@@ -8,6 +8,7 @@ import { isChallengeVisible, requestDemoUnlock } from "@/lib/challenges/visibili
 import { hydrateListings } from "@/lib/db/durable"
 import { getProfilesByEmail } from "@/lib/db/profiles"
 import { isMailOptedOut } from "@/lib/mail/optout-store"
+import { AtlasCard } from "@/components/atlas/atlas-card"
 import { MailPreferencePanel } from "@/components/mail-preference-panel"
 import { SignOutButton } from "@/components/sign-out-button"
 import { signInHref } from "@/lib/auth/next-path"
@@ -20,7 +21,11 @@ export const dynamic = "force-dynamic"
  * Top: programmes and listings (what you came to do). Bottom: email
  * preferences and sign-out (account hygiene).
  */
-export default async function AccountPage() {
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ atlas?: string }>
+}) {
   const session = await getSession()
   if (!session) redirect(signInHref("/account"))
 
@@ -32,6 +37,7 @@ export default async function AccountPage() {
   )
   const programmeEmails = !(await isMailOptedOut(session.email))
   const { t } = await getT()
+  const { atlas } = await searchParams
 
   return (
     <div className="py-6">
@@ -48,6 +54,8 @@ export default async function AccountPage() {
           <span className="font-semibold text-ink">{session.email}</span>
         </p>
       </div>
+
+      <AtlasCard listings={listings} t={t} notice={atlas} className="mt-8" />
 
       <section className="mt-10" aria-labelledby="account-programmes">
         <h2 id="account-programmes" className="border-b-2 border-rule-strong pb-1 font-listing text-xl font-bold uppercase">

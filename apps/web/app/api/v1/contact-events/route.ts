@@ -4,6 +4,7 @@ import { ZodError } from "zod"
 import { contactClickSchema } from "@/lib/api/input"
 import { ok, zodError, badRequest, unauthorized, notFound } from "@/lib/api/respond"
 import { getSession } from "@/lib/auth/session"
+import { canViewProgrammeRoster } from "@/lib/challenges/membership"
 import { getProfileById } from "@/lib/db/profiles"
 import { hydrateListings, hydrateEvents } from "@/lib/db/durable"
 import { flushEvent, listEvents, logEvent } from "@/lib/db/events"
@@ -45,6 +46,9 @@ export async function POST(req: NextRequest): Promise<Response> {
   await hydrateListings()
   const target = getProfileById(input.to_id)
   if (!target || target.visibility === "hidden") return notFound("That profile does not exist.")
+  if (!(await canViewProgrammeRoster(target.challenge_id, session.email))) {
+    return notFound("That profile does not exist.")
+  }
   if (!target.open_to_intros) {
     return badRequest("This organisation is not accepting introductions.")
   }

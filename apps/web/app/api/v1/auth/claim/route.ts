@@ -45,7 +45,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const profileId = result.profileId ?? getProfilesByEmail(result.email)[0]?.id ?? null
 
   const res = ok({ signed_in: true, profile_id: profileId })
-  await createSession(profileId, result.email, res.cookies)
+  await createSession(profileId, result.email, res.cookies, result.verified)
   try {
     await persistSignup({
       email: result.email,

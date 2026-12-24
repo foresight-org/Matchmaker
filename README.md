@@ -41,11 +41,12 @@ Vercel production, **Resend** sends real mail from `hello@foresightmatchmaker.ap
 Sign in with any seed contact email (e.g. `a.voss@example.invalid`), or walk through
 **`/register`** to test verify-first signup.
 
-To unlock `/admin`, open the page and enter `FSRM2026!`
-(also accepted when `ADMIN_SECRET` is set to something else):
+To unlock `/admin` in development, open the page and enter `local-admin`, and
+`local-demo` for `/demo`. Production accepts only `ADMIN_SECRET` and
+`DEMO_SECRET`, and keeps each page shut when its secret is not set.
 
 ```bash
-# optional — override the default
+# optional: use your own locally
 echo 'ADMIN_SECRET=your-real-secret' >> apps/web/.env
 ```
 
