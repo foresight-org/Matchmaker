@@ -46,8 +46,8 @@ Clone `main`, Docker Compose, bind-mounted `./data`. Same steps on Hetzner, YClu
 ### First bring-up
 
 ```bash
-git clone https://github.com/bradleycr/foresight-matchmaker.git
-cd foresight-matchmaker
+git clone https://github.com/foresight-org/Matchmaker.git
+cd Matchmaker
 cp .env.example .env
 ```
 
@@ -83,7 +83,7 @@ Or open `/admin`, unlock, and use **Remove seed listings**. **Never** run `pnpm 
 ### Updating the image (keep the database)
 
 ```bash
-cd foresight-matchmaker
+cd Matchmaker
 git pull origin main
 docker compose up -d --build
 ```
