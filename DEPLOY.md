@@ -83,7 +83,7 @@ Or open `/admin`, unlock, and use **Remove seed listings**. **Never** run `pnpm 
 ### Updating the image (keep the database)
 
 ```bash
-cd foresight-matchmaker
+cd Matchmaker
 git pull origin main
 docker compose up -d --build
 ```
