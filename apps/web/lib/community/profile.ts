@@ -59,7 +59,8 @@ export function parseCommunityInput(body: unknown): CommunityProfileInput | null
       typeof record.looking_for_other === "string" ? record.looking_for_other.trim().slice(0, 200) : undefined,
     website: typeof record.website === "string" ? record.website.trim() : undefined,
     linkedin: typeof record.linkedin === "string" ? record.linkedin.trim() : undefined,
-    openToIntros: record.open_to_intros !== false,
+    // Showing an email is a yes the person gives, never one we assume.
+    openToIntros: record.open_to_intros === true,
   }
 }
 

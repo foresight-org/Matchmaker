@@ -50,7 +50,7 @@ export function CommunityProfileForm({
     ),
   )
   const [looking, setLooking] = useState(initial?.lookingFor?.[0] ?? "collaborators")
-  const [openToIntros, setOpenToIntros] = useState(initial?.openToIntros ?? true)
+  const [openToIntros, setOpenToIntros] = useState(initial?.openToIntros ?? false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -207,6 +207,13 @@ export function CommunityProfileForm({
         />
         {t("community.open_to_intros")}
       </label>
+
+      <p className="text-sm leading-relaxed text-ink-soft">
+        {t("community.privacy_note")}{" "}
+        <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-ink underline underline-offset-2">
+          {t("privacy.title")}
+        </a>
+      </p>
 
       {error ? (
         <p role="alert" className="text-sm text-ink">

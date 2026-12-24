@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic"
  * Account settings — mailbox-level, not programme-level.
  *
  * Top: programmes and listings (what you came to do). Bottom: email
- * preferences and sign-out (account hygiene).
+ * preferences, a copy of your data, and sign-out (account hygiene).
  */
 export default async function AccountPage({
   searchParams,
@@ -150,6 +150,20 @@ export default async function AccountPage({
         <div className="mt-4">
           <MailPreferencePanel initialProgrammeEmails={programmeEmails} />
         </div>
+      </section>
+
+      <section className="mt-10 border-t border-rule pt-8" aria-labelledby="account-data">
+        <h2 id="account-data" className="font-listing text-xl font-bold uppercase">
+          {t("account.data_title")}
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{t("account.data_body")}</p>
+        <a
+          href="/api/v1/account/export"
+          download
+          className="mt-4 inline-flex min-h-11 items-center border border-ink px-4 text-sm font-semibold uppercase tracking-wide hover:bg-teal hover:text-paper"
+        >
+          {t("account.data_download")}
+        </a>
       </section>
 
       <section className="mt-10 border-t border-rule pt-8" aria-labelledby="account-session">
