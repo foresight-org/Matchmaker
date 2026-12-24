@@ -52,7 +52,8 @@ function tokenFromClaimLink(link: string): string {
 }
 
 const listing = {
-  kind: "ai_team",
+  challenge_id: "foresight_community",
+  kind: "individual",
   org_name: "Persist-Miss Test Lab",
   org_type: "startup",
   country: "DE",
@@ -62,7 +63,7 @@ const listing = {
   looking_for: ["dataset_access"],
   application_status: "intend_to_apply",
   parallel_public_funding: "no",
-  attending: ["webinar_2026_08_20"],
+  attending: [],
   open_to_intros: true,
   visibility: "public",
   contact_name: "Ada",

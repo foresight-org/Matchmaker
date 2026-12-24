@@ -79,6 +79,7 @@ export interface DirectoryProfile {
   languages: Language[]
   looking_for: LookingFor[]
   looking_for_other?: string
+  focus_areas?: string[]
   application_status: ApplicationStatus
   parallel_public_funding: YesNoUnsure
   attending: Attending[]

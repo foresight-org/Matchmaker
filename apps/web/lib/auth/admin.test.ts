@@ -1,32 +1,21 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { verifyAdminSecret } from "@/lib/auth/admin"
 
-const original = process.env.ADMIN_SECRET
-
-afterEach(() => {
-  if (original === undefined) delete process.env.ADMIN_SECRET
-  else process.env.ADMIN_SECRET = original
-})
+afterEach(() => vi.unstubAllEnvs())
 
 describe("verifyAdminSecret", () => {
-  it("accepts FSRM2026! when ADMIN_SECRET is unset", () => {
-    delete process.env.ADMIN_SECRET
-    expect(verifyAdminSecret("FSRM2026!")).toBe(true)
-    expect(verifyAdminSecret("password123")).toBe(false)
-    expect(verifyAdminSecret("nope")).toBe(false)
-  })
-
-  it("still accepts FSRM2026! when ADMIN_SECRET is a different value", () => {
-    process.env.ADMIN_SECRET = "rotated-prod-secret"
-    expect(verifyAdminSecret("FSRM2026!")).toBe(true)
-    expect(verifyAdminSecret("rotated-prod-secret")).toBe(true)
-    expect(verifyAdminSecret("password123")).toBe(false)
-    expect(verifyAdminSecret("nope")).toBe(false)
-  })
-
-  it("trims accidental whitespace around the submitted secret", () => {
-    process.env.ADMIN_SECRET = "rotated-prod-secret"
-    expect(verifyAdminSecret("  FSRM2026!  ")).toBe(true)
+  it("has a local default that production refuses", () => {
+    vi.stubEnv("ADMIN_SECRET", "")
+    expect(verifyAdminSecret("local-admin")).toBe(true)
+    vi.stubEnv("NODE_ENV", "production")
+    expect(verifyAdminSecret("local-admin")).toBe(false)
     expect(verifyAdminSecret("")).toBe(false)
+  })
+
+  it("accepts only the configured secret, with stray spaces forgiven", () => {
+    vi.stubEnv("ADMIN_SECRET", "rotated-secret")
+    expect(verifyAdminSecret("  rotated-secret  ")).toBe(true)
+    expect(verifyAdminSecret("local-admin")).toBe(false)
+    expect(verifyAdminSecret("FSRM")).toBe(false)
   })
 })

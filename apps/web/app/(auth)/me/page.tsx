@@ -8,11 +8,14 @@ import { getT } from "@/lib/i18n/server"
 import { llmEnabled, llmReady } from "@/lib/llm/client"
 import { MeEditor } from "@/components/remmy/me-editor"
 import Link from "next/link"
+import { AtlasCard } from "@/components/atlas/atlas-card"
 import { OutcomeReport } from "@/components/outcome-report"
 import { SignOutButton } from "@/components/sign-out-button"
 import { DeleteAccountPanel } from "@/components/delete-account-panel"
 import { ProfileCompleteChoices } from "@/components/profile-complete-choices"
-import { getJointApplicationOutcome } from "@/lib/db/profiles"
+import { getJointApplicationOutcome, getProfilesByEmail } from "@/lib/db/profiles"
+import { COMMUNITY_COUNTRIES } from "@/lib/community/countries"
+import { CommunityProfileForm } from "@/components/community-profile-form"
 
 export const dynamic = "force-dynamic"
 
@@ -40,7 +43,15 @@ export default async function MePage({
   const remmy = remmyConfigured ? await llmReady() : false
   const highlightOutcome = outcome === "1"
 
-  if (created) return <ProfileCompleteChoices profile={profile} t={t} />
+  const listings = getProfilesByEmail(live.session.email)
+
+  if (created) {
+    return (
+      <ProfileCompleteChoices profile={profile} t={t}>
+        <AtlasCard listings={listings} t={t} className="mt-4" />
+      </ProfileCompleteChoices>
+    )
+  }
 
   return (
     <div className="py-6">
@@ -73,12 +84,33 @@ export default async function MePage({
       <OutcomeReport profileId={profile.id} initial={joint} highlight={highlightOutcome} />
 
       <div className="mt-8">
-        <MeEditor
-          profile={profile}
-          remmyEnabled={remmy}
-          remmyMaintenance={remmyConfigured && !remmy}
-        />
+        {profile.challenge_id === "foresight_community" ? (
+          <CommunityProfileForm
+            countries={COMMUNITY_COUNTRIES}
+            profileId={profile.id}
+            initial={{
+              name: profile.org_name,
+              affiliation: profile.kind === "individual" ? (profile.affiliation ?? "") : "",
+              country: profile.country,
+              oneLiner: profile.one_liner,
+              summary: profile.summary,
+              website: profile.website ?? "",
+              linkedin: profile.linkedin ?? "",
+              focusAreas: profile.focus_areas,
+              lookingFor: profile.looking_for,
+              openToIntros: profile.open_to_intros,
+            }}
+          />
+        ) : (
+          <MeEditor
+            profile={profile}
+            remmyEnabled={remmy}
+            remmyMaintenance={remmyConfigured && !remmy}
+          />
+        )}
       </div>
+
+      <AtlasCard listings={listings} t={t} className="mt-10" />
 
       <DeleteAccountPanel profileId={profile.id} orgName={profile.org_name} privacyEmail={PRIVACY_EMAIL} />
     </div>

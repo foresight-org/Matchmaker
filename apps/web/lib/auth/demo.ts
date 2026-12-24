@@ -8,7 +8,7 @@ import { isOnsiteCitySlug, type OnsiteCitySlug } from "@/lib/onsite/cities"
  */
 
 export const DEMO_EMAIL = "bradley@foresight.org"
-export const DEMO_DEFAULT_SECRET = "FSRM2026!"
+const LOCAL_SECRET = "local-demo"
 
 function secretsEqual(candidate: string, secret: string): boolean {
   const a = Buffer.from(candidate)
@@ -16,18 +16,11 @@ function secretsEqual(candidate: string, secret: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-function demoSecretFromEnv(): string | null {
-  const fromEnv = process.env.DEMO_SECRET?.trim()
-  return fromEnv && fromEnv.length > 0 ? fromEnv : null
-}
-
-/** Accept DEMO_SECRET when set, and always accept the event-day passphrase. */
+/** /demo signs a person in as someone else, so production needs DEMO_SECRET. */
 export function verifyDemoSecret(candidate: string): boolean {
   const trimmed = candidate.trim()
-  if (!trimmed) return false
-  const fromEnv = demoSecretFromEnv()
-  if (fromEnv && secretsEqual(trimmed, fromEnv)) return true
-  return secretsEqual(trimmed, DEMO_DEFAULT_SECRET)
+  const secret = process.env.DEMO_SECRET?.trim() || (process.env.NODE_ENV === "production" ? "" : LOCAL_SECRET)
+  return Boolean(trimmed && secret) && secretsEqual(trimmed, secret)
 }
 
 /** Optional email on the form — empty means the foresight-bradley demo. */

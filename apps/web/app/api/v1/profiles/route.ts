@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server"
 import { ZodError } from "zod"
-import { toPublicProfile } from "@rmm/schema"
+import { isKindOfChallenge, toPublicProfile } from "@rmm/schema"
 import { profileInputSchema } from "@/lib/api/input"
 import { ok, zodError, badRequest, unauthorized, unavailable, forbidden } from "@/lib/api/respond"
 import { getProfilesByEmail, markClaimed, saveProfile, slugFor } from "@/lib/db/profiles"
 import { persistListing, ensureOwnedListing, PERSIST_UNAVAILABLE_MESSAGE } from "@/lib/db/durable"
+import { followOnAtlas } from "@/lib/atlas/sync"
 import { createSession, getSession } from "@/lib/auth/session"
 import { backupProfileByEmail } from "@/lib/ops/profile-backup"
 import { acceptsNewListings, challengeIdOf } from "@/lib/challenges/catalog"
@@ -25,22 +26,6 @@ export async function POST(req: NextRequest): Promise<Response> {
   // pointer with the listing still in the durable corpus used to mint a
   // second UUID (Cottrell-class re-register). Hydrate before create.
   await ensureOwnedListing(session.profileId, session.email)
-  const existing = getProfilesByEmail(session.email)
-  if (existing.length > 0) {
-    const current = existing[0]!
-    try {
-      await persistListing(current)
-    } catch (error) {
-      console.error("[durable] persist existing listing failed", { id: current.id }, error)
-      const res = unavailable(PERSIST_UNAVAILABLE_MESSAGE)
-      await createSession(current.id, session.email, res.cookies)
-      return res
-    }
-    const res = ok({ profile: toPublicProfile(current), email_sent: false, already: true })
-    await createSession(current.id, session.email, res.cookies)
-    return res
-  }
-
   let body: unknown
   try {
     body = await req.json()
@@ -57,8 +42,31 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const challengeId = challengeIdOf(input.challenge_id)
+  // One listing per programme. A closed-programme listing does not block
+  // joining the open community directory.
+  const existing = getProfilesByEmail(session.email).filter(
+    (profile) => challengeIdOf(profile.challenge_id) === challengeId,
+  )
+  if (existing.length > 0) {
+    const current = existing[0]!
+    try {
+      await persistListing(current)
+    } catch (error) {
+      console.error("[durable] persist existing listing failed", { id: current.id }, error)
+      const res = unavailable(PERSIST_UNAVAILABLE_MESSAGE)
+      await createSession(current.id, session.email, res.cookies)
+      return res
+    }
+    const res = ok({ profile: toPublicProfile(current), email_sent: false, already: true })
+    await createSession(current.id, session.email, res.cookies)
+    return res
+  }
+
   if (!acceptsNewListings(challengeId)) {
     return forbidden("This programme is not accepting new listings.")
+  }
+  if (!isKindOfChallenge(input.kind, challengeId)) {
+    return badRequest("That profile type is not used in this programme.")
   }
 
   let profile
@@ -73,7 +81,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   markClaimed(profile.id)
-  const claimed = getProfilesByEmail(session.email)[0] ?? profile
+  const claimed = profile
   try {
     await persistListing(claimed)
   } catch (error) {
@@ -86,6 +94,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     await backupProfileByEmail(claimed, "created")
     return res
   }
+  followOnAtlas(session.email)
   const res = ok(
     {
       profile: toPublicProfile(claimed),

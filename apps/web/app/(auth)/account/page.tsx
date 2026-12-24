@@ -8,6 +8,7 @@ import { isChallengeVisible, requestDemoUnlock } from "@/lib/challenges/visibili
 import { hydrateListings } from "@/lib/db/durable"
 import { getProfilesByEmail } from "@/lib/db/profiles"
 import { isMailOptedOut } from "@/lib/mail/optout-store"
+import { AtlasCard } from "@/components/atlas/atlas-card"
 import { MailPreferencePanel } from "@/components/mail-preference-panel"
 import { SignOutButton } from "@/components/sign-out-button"
 import { signInHref } from "@/lib/auth/next-path"
@@ -18,9 +19,13 @@ export const dynamic = "force-dynamic"
  * Account settings — mailbox-level, not programme-level.
  *
  * Top: programmes and listings (what you came to do). Bottom: email
- * preferences and sign-out (account hygiene).
+ * preferences, a copy of your data, and sign-out (account hygiene).
  */
-export default async function AccountPage() {
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ atlas?: string }>
+}) {
   const session = await getSession()
   if (!session) redirect(signInHref("/account"))
 
@@ -32,6 +37,7 @@ export default async function AccountPage() {
   )
   const programmeEmails = !(await isMailOptedOut(session.email))
   const { t } = await getT()
+  const { atlas } = await searchParams
 
   return (
     <div className="py-6">
@@ -48,6 +54,8 @@ export default async function AccountPage() {
           <span className="font-semibold text-ink">{session.email}</span>
         </p>
       </div>
+
+      <AtlasCard listings={listings} t={t} notice={atlas} className="mt-8" />
 
       <section className="mt-10" aria-labelledby="account-programmes">
         <h2 id="account-programmes" className="border-b-2 border-rule-strong pb-1 font-listing text-xl font-bold uppercase">
@@ -75,6 +83,17 @@ export default async function AccountPage() {
           {t("account.listings_title")}
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{t("account.listings_body")}</p>
+
+        {listings.some((profile) => profile.challenge_id === "foresight_community") ? null : (
+          <p className="mt-4">
+            <Link
+              href="/register?challenge=foresight_community"
+              className="inline-flex min-h-11 items-center border border-ink bg-mark px-4 text-sm font-semibold uppercase tracking-wide text-mark-ink hover:bg-ink hover:text-paper"
+            >
+              {t("community.join")}
+            </Link>
+          </p>
+        )}
 
         {listings.length === 0 ? (
           <div className="mt-4 border border-rule-strong bg-paper-shade p-4">
@@ -131,6 +150,20 @@ export default async function AccountPage() {
         <div className="mt-4">
           <MailPreferencePanel initialProgrammeEmails={programmeEmails} />
         </div>
+      </section>
+
+      <section className="mt-10 border-t border-rule pt-8" aria-labelledby="account-data">
+        <h2 id="account-data" className="font-listing text-xl font-bold uppercase">
+          {t("account.data_title")}
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{t("account.data_body")}</p>
+        <a
+          href="/api/v1/account/export"
+          download
+          className="mt-4 inline-flex min-h-11 items-center border border-ink px-4 text-sm font-semibold uppercase tracking-wide hover:bg-teal hover:text-paper"
+        >
+          {t("account.data_download")}
+        </a>
       </section>
 
       <section className="mt-10 border-t border-rule pt-8" aria-labelledby="account-session">

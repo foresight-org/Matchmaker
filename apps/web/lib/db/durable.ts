@@ -2,7 +2,7 @@ import { parseStoredProfile, type Profile } from "@rmm/schema"
 import {
   cacheRemoteListing,
   cacheRemoteListings,
-  evictSiblingLocalProfiles,
+  evictLocalProfile,
   getJointApplicationOutcome,
   getProfileById,
   getProfilesByEmail,
@@ -127,12 +127,46 @@ async function fetchListingById(id: string): Promise<DurableListing | null> {
   return parsed.listing
 }
 
+/**
+ * Email pointers used to be `{ id }`, one listing per mailbox. A person can
+ * now keep a closed-programme listing and join the community directory, so
+ * the pointer is `{ id, ids }`. `id` stays the primary listing so an older
+ * reader still finds one row. `ids` is every listing that mailbox owns.
+ */
+function idsFromPointer(pointer: unknown): string[] {
+  if (!pointer || typeof pointer !== "object") return []
+  const record = pointer as { id?: unknown; ids?: unknown }
+  const ids = new Set<string>()
+  if (typeof record.id === "string" && record.id) ids.add(record.id)
+  if (Array.isArray(record.ids)) {
+    for (const id of record.ids) {
+      if (typeof id === "string" && id) ids.add(id)
+    }
+  }
+  return [...ids]
+}
+
+async function fetchListingIdsByEmail(email: string): Promise<string[]> {
+  return idsFromPointer(await getDurableStore().getJson(emailPath(email)))
+}
+
 async function fetchListingByEmail(email: string): Promise<DurableListing | null> {
-  const pointer = await getDurableStore().getJson(emailPath(email))
-  if (!pointer || typeof pointer !== "object" || !("id" in pointer)) return null
-  const id = (pointer as { id: unknown }).id
-  if (typeof id !== "string" || !id) return null
-  return fetchListingById(id)
+  const ids = await fetchListingIdsByEmail(email)
+  for (const id of ids) {
+    const listing = await fetchListingById(id)
+    if (listing?.profile.challenge_id === "foresight_community") return listing
+  }
+  const first = ids[0]
+  return first ? fetchListingById(first) : null
+}
+
+async function fetchAllListingsByEmail(email: string): Promise<DurableListing[]> {
+  const listings: DurableListing[] = []
+  for (const id of await fetchListingIdsByEmail(email)) {
+    const listing = await fetchListingById(id)
+    if (listing) listings.push(listing)
+  }
+  return listings
 }
 
 function adoptListing(listing: DurableListing, recompute: boolean): void {
@@ -154,7 +188,27 @@ async function writeListing(profile: Profile): Promise<void> {
   }
   const store = getDurableStore()
   const body = JSON.stringify(listing)
-  const pointer = JSON.stringify({ id: profile.id })
+  const existing = idsFromPointer(await store.getJson(emailPath(profile.contact_email)))
+  const ids = [...new Set([...existing, profile.id])]
+  const primary =
+    profile.challenge_id === "foresight_community"
+      ? profile.id
+      : existing.includes(profile.id) && ids.length > 1
+        ? (ids.find((id) => id !== profile.id) ?? profile.id)
+        : profile.id
+  // Prefer the community listing as `id` when this mailbox has one.
+  let primaryId = primary
+  if (profile.challenge_id !== "foresight_community") {
+    for (const id of ids) {
+      if (id === profile.id) continue
+      const other = await fetchListingById(id)
+      if (other?.profile.challenge_id === "foresight_community") {
+        primaryId = id
+        break
+      }
+    }
+  }
+  const pointer = JSON.stringify({ id: primaryId, ids })
   await Promise.all([
     store.putJson(profilePath(profile.id), body),
     store.putJson(emailPath(profile.contact_email), pointer),
@@ -204,23 +258,34 @@ export async function persistListing(profile: Profile): Promise<void> {
  */
 export async function forgetListing(id: string, email: string): Promise<void> {
   if (!durableEnabled()) return
-  await getDurableStore().remove([profilePath(id), emailPath(email)])
+  const remaining = (await fetchListingIdsByEmail(email)).filter((owned) => owned !== id)
+  if (remaining.length === 0) {
+    await getDurableStore().remove([profilePath(id), emailPath(email)])
+  } else {
+    await getDurableStore().remove([profilePath(id)])
+    const kept = await fetchListingById(remaining[0]!)
+    const primary =
+      remaining.find((owned) => owned === kept?.profile.id) ?? remaining[0]!
+    await rewriteEmailPointer(email, primary, remaining)
+  }
   try {
-    await persistSignup({
-      email,
-      listed_at: null,
-      profile_id: null,
-      org_name: null,
-      contact_name: null,
-      contact_role: null,
-      kind: null,
-      org_type: null,
-      country: null,
-      challenge_id: null,
-      completeness: null,
-      visibility: null,
-      website: null,
-    })
+    if (remaining.length === 0) {
+      await persistSignup({
+        email,
+        listed_at: null,
+        profile_id: null,
+        org_name: null,
+        contact_name: null,
+        contact_role: null,
+        kind: null,
+        org_type: null,
+        country: null,
+        challenge_id: null,
+        completeness: null,
+        visibility: null,
+        website: null,
+      })
+    }
   } catch (error) {
     console.error("[durable] clear signup listing fields failed", { id, email }, error)
   }
@@ -337,8 +402,9 @@ async function fetchSignup(email: string): Promise<SignupRecord | null> {
   return parseSignup(await getDurableStore().getJson(signupPath(email)))
 }
 
-async function rewriteEmailPointer(email: string, profileId: string): Promise<void> {
-  await getDurableStore().putJson(emailPath(email), JSON.stringify({ id: profileId }))
+async function rewriteEmailPointer(email: string, profileId: string, ids?: string[]): Promise<void> {
+  const all = ids && ids.length > 0 ? ids : [profileId]
+  await getDurableStore().putJson(emailPath(email), JSON.stringify({ id: profileId, ids: all }))
 }
 
 /**
@@ -366,17 +432,22 @@ export async function restoreOwnedProfile(id: string | null, email: string): Pro
       if (byId) adoptListing(byId, true)
     }
 
-    const byEmail = await fetchListingByEmail(email)
-    if (byEmail) {
-      adoptListing(byEmail, true)
-      evictSiblingLocalProfiles(email, byEmail.profile.id)
+    const owned = await fetchAllListingsByEmail(email)
+    if (owned.length > 0) {
+      for (const listing of owned) adoptListing(listing, true)
+      // Drop local ghosts for this mailbox that the durable pointer no longer
+      // names. Other listings this email owns stay — a closed programme and
+      // the community directory are separate rows.
+      const keep = new Set(owned.map((listing) => listing.profile.id))
+      for (const local of getProfilesByEmail(email)) {
+        if (!keep.has(local.id)) evictLocalProfile(local.id)
+      }
       return
     }
 
     if (id) {
       const byId = getProfileById(id)
       if (byId && byId.contact_email.toLowerCase() === email.toLowerCase()) {
-        evictSiblingLocalProfiles(email, byId.id)
         try {
           await rewriteEmailPointer(email, byId.id)
         } catch (error) {
@@ -391,7 +462,6 @@ export async function restoreOwnedProfile(id: string | null, email: string): Pro
     const bySignup = await fetchListingById(signup.profile_id)
     if (!bySignup) return
     adoptListing(bySignup, true)
-    evictSiblingLocalProfiles(email, bySignup.profile.id)
     try {
       await rewriteEmailPointer(email, bySignup.profile.id)
     } catch (error) {
@@ -451,16 +521,23 @@ export async function ensureOwnedListing(id: string | null, email: string): Prom
 /** Point the durable email key at the local listing for this mailbox. */
 async function repairEmailPointer(email: string): Promise<void> {
   if (!durableEnabled()) return
-  const profile = getProfilesByEmail(email)[0]
+  const owned = getProfilesByEmail(email)
+  const profile = owned.find((row) => row.challenge_id === "foresight_community") ?? owned[0]
   if (!profile) return
   try {
-    const pointed = await fetchListingByEmail(email)
-    if (pointed?.profile.id === profile.id) return
-    await rewriteEmailPointer(email, profile.id)
+    const pointed = await fetchListingIdsByEmail(email)
+    const localIds = owned.map((row) => row.id)
+    // Keep every id the pointer already names. A half-restored isolate must
+    // not drop the closed-programme listing when it rewrites the pointer.
+    const merged = [...new Set([...pointed, ...localIds])]
+    const same =
+      pointed.length === merged.length && merged.every((id) => pointed.includes(id))
+    if (same) return
+    await rewriteEmailPointer(email, profile.id, merged)
     console.info("[durable] repaired email pointer", {
       email: email.toLowerCase(),
       id: profile.id,
-      previous: pointed?.profile.id ?? null,
+      previous: pointed,
     })
   } catch (error) {
     console.error("[durable] repair email pointer failed", { email }, error)
@@ -484,7 +561,8 @@ export async function loadOwnedListing(
     const byId = getProfileById(requestedId)
     if (byId && byId.contact_email.toLowerCase() === normalised) return byId
   }
-  return getProfilesByEmail(email)[0] ?? null
+  const owned = getProfilesByEmail(email)
+  return owned.find((row) => row.challenge_id === "foresight_community") ?? owned[0] ?? null
 }
 
 let lastHydrateAt = 0

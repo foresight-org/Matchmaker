@@ -1,12 +1,13 @@
 import { NextRequest } from "next/server"
-import { ok, badRequest, unauthorized } from "@/lib/api/respond"
+import { ok, badRequest, forbidden, unauthorized } from "@/lib/api/respond"
 import { findOwnedProfile, resolveLiveSession } from "@/lib/auth/live-session"
 import { getSession } from "@/lib/auth/session"
+import { canViewProgrammeRoster } from "@/lib/challenges/membership"
 import { hydrateEvents, hydrateListings } from "@/lib/db/durable"
 import { listEvents } from "@/lib/db/events"
 import { getShortlist } from "@/lib/db/matches"
 import { getProfilesByEmail, listProfiles } from "@/lib/db/profiles"
-import { isOnsiteCitySlug, liveFeedCity } from "@/lib/onsite/cities"
+import { isOnsiteCitySlug, liveFeedCity, onsiteCity } from "@/lib/onsite/cities"
 import { getT } from "@/lib/i18n/server"
 import { buildOnsiteRoom } from "@/lib/onsite/room"
 
@@ -46,6 +47,9 @@ export async function GET(req: NextRequest): Promise<Response> {
     const live = await resolveLiveSession()
     if (!live) return unauthorized()
     profile = live.profile
+  }
+  if (!(await canViewProgrammeRoster(onsiteCity(city)?.challengeId, session.email))) {
+    return forbidden("This room has closed.")
   }
   if (city === "berkeley") {
     const mixer = getProfilesByEmail(session.email).find((row) => row.challenge_id === "vision_mixer")

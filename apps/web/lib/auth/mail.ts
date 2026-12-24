@@ -8,7 +8,8 @@
  *
  * 1. Mail configured → email the link. Do not also auto-claim it on-screen
  *    (that burns the one-time token before they open the inbox).
- * 2. Mail send failed, AUTH_REVEAL_LINKS=true → on-screen fallback.
+ * 2. Mail send failed, AUTH_REVEAL_LINKS=true → on-screen fallback, but
+ *    never on a live site with mail.
  * 3. Neither → log the link server-side only.
  */
 import nodemailer from "nodemailer"
@@ -28,11 +29,14 @@ export function smtpConfigured(): boolean {
 }
 
 /**
- * On-screen reveal is opt-in in production (`AUTH_REVEAL_LINKS=true`).
- * An explicit true still wins even when mail is configured, so a first
- * Resend deploy cannot lock people out before DNS is live.
+ * Whether a link may be shown on screen instead of mailed.
+ *
+ * Never on a live site that can send mail, whatever the setting says. The
+ * link would go to whoever typed the address, so one failed email would
+ * open someone else's account and the closed programmes behind it.
  */
 export function revealLinksAllowed(): boolean {
+  if (mailConfigured() && process.env.NODE_ENV === "production") return false
   if (process.env.AUTH_REVEAL_LINKS === "true") return true
   if (mailConfigured()) return false
   if (process.env.AUTH_REVEAL_LINKS === "false") return false
@@ -204,7 +208,9 @@ export async function sendMagicLink(
   const { subject, text, html } = renderAuthEmail(kind, link)
   const result = await sendMail({ to: email, subject, text, html })
   if (!result.sent) {
-    console.info(`[auth] magic link for ${email} (send failed): ${link}`)
+    // The link is a key to the account, so a live log says only that mail failed.
+    if (process.env.NODE_ENV === "production") console.error("[auth] a sign-in email was not sent:", result.reason)
+    else console.info(`[auth] magic link for ${email} (send failed): ${link}`)
   }
   return result
 }

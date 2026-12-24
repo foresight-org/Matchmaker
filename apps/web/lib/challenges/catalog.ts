@@ -132,7 +132,9 @@ export const CHALLENGES: readonly ChallengeDef[] = [
      */
     id: "vision_mixer",
     slug: "founder-funder",
-    status: "open",
+    status: "closed",
+    deadlineLabel: "Closed after 15 November 2026",
+    deadlineShort: "15 November 2026",
     host: "Foresight Institute",
     hostUrl: "https://foresight.org/founder-funder-mixer-vw-2026/",
     hostEmail: "partnerships@foresight.org",
@@ -142,6 +144,23 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     factKeys: ["when", "where", "who", "areas"],
     sessions: ["vw_mixer"],
     sessionUrls: { vw_mixer: "https://luma.com/foresight-vq9z" },
+  },
+  {
+    /**
+     * Open community directory. Anyone with a verified email can join.
+     * Matching is by the five focus areas on the basic profile.
+     */
+    id: "foresight_community",
+    slug: "community",
+    status: "open",
+    host: "Foresight Institute",
+    hostUrl: "https://foresight.org",
+    hostEmail: "bradley@foresight.org",
+    autoNudge: false,
+    calendarUrl: PLATFORM.lumaCalendarUrl,
+    factsNamespace: "challenge.foresight_community",
+    factKeys: ["who", "areas", "matching"],
+    sessions: [],
   },
 ]
 
@@ -178,12 +197,17 @@ export function acceptsNewListings(id: ChallengeId): boolean {
 }
 
 /**
- * Closed programmes stay as a page you can open. Their listings do not.
- * The person who owns a closed listing can still open their own profile.
+ * Closed programmes stay as a page you can open. Their listings stay off
+ * the directory unless the viewer joined that programme, or was granted
+ * access. `viewerMaySeeRoster` is that second check; callers that only know
+ * "this is my own row" can still pass true for the owner.
  */
-export function listingOnDisplay(challengeId: string | null | undefined, viewerOwns = false): boolean {
+export function listingOnDisplay(
+  challengeId: string | null | undefined,
+  viewerMaySeeRoster = false,
+): boolean {
   if (challengeById(challengeId).status !== "closed") return true
-  return viewerOwns
+  return viewerMaySeeRoster
 }
 
 /** Programmes that currently accept new listings, in catalog order. */

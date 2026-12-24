@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server"
 import { ZodError } from "zod"
 import { mixerJoinSchema } from "@/lib/api/input"
-import { ok, zodError, badRequest, unauthorized, unavailable } from "@/lib/api/respond"
+import { ok, zodError, badRequest, gone, unauthorized, unavailable } from "@/lib/api/respond"
+import { acceptsNewListings } from "@/lib/challenges/catalog"
 import { createSession, getSession } from "@/lib/auth/session"
 import { ensureOwnedListing, hydrateEvents, persistListing, PERSIST_UNAVAILABLE_MESSAGE } from "@/lib/db/durable"
 import { flushEvent, listEvents, logEvent } from "@/lib/db/events"
@@ -43,6 +44,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!mixer && existing.length > 0) {
     return ok({ joined: false, reason: "other_programme" })
   }
+
+  if (!mixer && !acceptsNewListings("vision_mixer")) return gone("The Founder & Funder Mixer has closed.")
 
   let profile = mixer
   if (!profile) {

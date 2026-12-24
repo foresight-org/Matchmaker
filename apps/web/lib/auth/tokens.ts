@@ -21,6 +21,8 @@ type MagicPayload = {
   profileId: string | null
   exp: number
   n: string
+  /** The link was put on screen, so opening it proves nothing about the mailbox. */
+  shown?: true
 }
 
 function secret(): string {
@@ -84,7 +86,7 @@ function rememberIssued(token: string, email: string, profileId: string | null, 
 }
 
 /** Issue a token for an email (optionally bound to a specific profile). */
-export function issueToken(email: string, profileId?: string): string {
+export function issueToken(email: string, profileId?: string, opts: { shown?: boolean } = {}): string {
   const now = Date.now()
   const expiresAt = new Date(now + TOKEN_TTL_HOURS * 60 * 60 * 1000).toISOString()
   const token = encodeMagic({
@@ -93,6 +95,7 @@ export function issueToken(email: string, profileId?: string): string {
     profileId: profileId ?? null,
     exp: now + TOKEN_TTL_HOURS * 60 * 60 * 1000,
     n: randomBytes(16).toString("base64url"),
+    ...(opts.shown ? { shown: true } : {}),
   })
 
   rememberIssued(token, email, profileId ?? null, expiresAt)
@@ -101,7 +104,7 @@ export function issueToken(email: string, profileId?: string): string {
 }
 
 export type ConsumeResult =
-  | { ok: true; email: string; profileId: string | null }
+  | { ok: true; email: string; profileId: string | null; verified: boolean }
   | { ok: false; error: "invalid" | "expired" | "used" }
 
 /** Validate a token. Prefer a DB burn when the row is on this instance. */
@@ -124,5 +127,5 @@ export function consumeToken(token: string): ConsumeResult {
     // Cross-instance: no shared SQLite. Signature + expiry are enough.
   }
 
-  return { ok: true, email: parsed.email, profileId: parsed.profileId }
+  return { ok: true, email: parsed.email, profileId: parsed.profileId, verified: parsed.shown !== true }
 }

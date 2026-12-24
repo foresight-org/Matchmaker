@@ -88,7 +88,7 @@ export function SigninForm({
     }
 
     if (!res.ok) {
-      setError(t("signin.error_generic"))
+      setError(t(res.status === 503 ? "signin.error_not_sent" : "signin.error_generic"))
       setStatus("error")
       return
     }

@@ -86,6 +86,7 @@ export default async function ProfilePage({ params }: Params) {
 
   const isOwn = session?.profileId === profile.id
   const mixer = challengeIdOf(profile.challenge_id) === "vision_mixer"
+  const community = challengeIdOf(profile.challenge_id) === "foresight_community"
 
   return (
     <article className="max-w-3xl py-6">
@@ -129,18 +130,23 @@ export default async function ProfilePage({ params }: Params) {
             </a>
           </Row>
         )}
-        {mixer ? null : <Row label={t("field.languages")}>{joinEnum(t, "language", profile.languages)}</Row>}
+        {mixer || community ? null : <Row label={t("field.languages")}>{joinEnum(t, "language", profile.languages)}</Row>}
+        {community ? (
+          <Row label={t("community.focus")}>
+            {(profile.focus_areas ?? []).map((area) => t(`enum.focus.${area}`)).join(", ") || "—"}
+          </Row>
+        ) : null}
         {mixer ? null : (
           <Row label={t("field.looking_for")}>
             {[joinEnum(t, "looking_for", profile.looking_for), profile.looking_for_other].filter(Boolean).join(" — ")}
           </Row>
         )}
-        {mixer ? null : (
+        {mixer || community ? null : (
           <Row label={t("field.application_status")}>
             {enumLabel(t, "application_status", profile.application_status)}
           </Row>
         )}
-        {mixer ? null : <Row label={t("field.attending")}>{joinEnum(t, "attending", profile.attending)}</Row>}
+        {mixer || community ? null : <Row label={t("field.attending")}>{joinEnum(t, "attending", profile.attending)}</Row>}
       </dl>
 
       {/* AI capability block (ai_team and consortium). */}

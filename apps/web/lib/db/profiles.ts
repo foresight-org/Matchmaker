@@ -79,6 +79,16 @@ export function getProfilesByEmail(email: string): Profile[] {
     .map(rowToProfile)
 }
 
+/**
+ * The listing a session should open first. The community profile wins when
+ * the mailbox has one, so /me edits the open directory rather than a closed
+ * archive. A specific id still wins when the caller asks for it.
+ */
+export function primaryProfileForEmail(email: string): Profile | null {
+  const rows = getProfilesByEmail(email)
+  return rows.find((profile) => profile.challenge_id === "foresight_community") ?? rows[0] ?? null
+}
+
 export function getJointApplicationOutcome(id: string): string | null {
   const row = getDb().select({ v: profiles.jointApplication }).from(profiles).where(eq(profiles.id, id)).get()
   return row?.v ?? null

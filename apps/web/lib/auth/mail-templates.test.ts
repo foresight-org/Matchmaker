@@ -56,7 +56,7 @@ describe("renderProgrammeNudgeEmail", () => {
   it("still leads a deadline programme with the close date", () => {
     const rm = challengeById("recoding_medicine")
     const mail = renderProgrammeNudgeEmail(rm, "unpublished", "https://example.org/stop")
-    expect(mail.subject).toBe("Reminder: Recoding Medicine applications close 16 October")
+    expect(mail.subject).toBe("Reminder: Recoding Medicine applications close 16 October 2026")
     expect(mail.html).toContain("font-weight:bold")
   })
 })

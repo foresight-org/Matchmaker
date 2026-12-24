@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import Link from "next/link"
 import type { Profile } from "@rmm/schema"
 import type { T } from "@/lib/i18n"
@@ -9,7 +10,16 @@ import { browseDirectoryPath } from "@/lib/challenges/visibility"
  * Keeping this separate from the editor makes completion feel like a real
  * milestone and gives first-time participants one clear next decision.
  */
-export function ProfileCompleteChoices({ profile, t }: { profile: Profile; t: T }) {
+export function ProfileCompleteChoices({
+  profile,
+  t,
+  children,
+}: {
+  profile: Profile
+  t: T
+  /** Somewhere further to go, below the two choices. */
+  children?: ReactNode
+}) {
   return (
     <section aria-labelledby="profile-complete-title" className="mx-auto max-w-4xl py-8 sm:py-14">
       <h1
@@ -51,6 +61,8 @@ export function ProfileCompleteChoices({ profile, t }: { profile: Profile; t: T 
           </p>
         </Link>
       </div>
+
+      {children}
 
       <p className="mt-6 text-sm text-ink-soft">
         {t("me.complete_edit_prefix")}{" "}

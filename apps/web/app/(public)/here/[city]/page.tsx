@@ -8,8 +8,10 @@ import { magicLinkMode } from "@/lib/auth/mail"
 import { SigninForm } from "@/components/signin-form"
 import { MagicLinkNote } from "@/components/magic-link-note"
 import { HereRoomPanel } from "@/components/onsite/here-room-panel"
+import { ClosedRoom } from "@/components/onsite/closed-room"
 import { MixerJoinForm } from "@/components/onsite/mixer-join-form"
 import { MixerSelf } from "@/components/onsite/mixer-self"
+import { challengeById, challengeIdOf } from "@/lib/challenges/catalog"
 import { hydrateEvents, hydrateListings } from "@/lib/db/durable"
 import { listEvents } from "@/lib/db/events"
 import { getProfilesByEmail } from "@/lib/db/profiles"
@@ -52,6 +54,10 @@ export default async function HereCityPage({ params }: { params: Promise<{ city:
   }
 
   const programme = onsiteCity(raw)?.challengeId ?? "recoding_medicine"
+  const challenge = challengeById(programme)
+  // The room stays open to the people who were in it, and to nobody new.
+  const shut =
+    challenge.status === "closed" && !owned.some((profile) => challengeIdOf(profile.challenge_id) === programme)
   const registerHref = `/register?challenge=${programme}&next=${encodeURIComponent(next)}`
 
   const mode = magicLinkMode()
@@ -69,7 +75,9 @@ export default async function HereCityPage({ params }: { params: Promise<{ city:
         {mixer ? ` · ${t("onsite.feed.pitch_berkeley")}` : ""}
       </p>
 
-      {!session ? (
+      {shut ? (
+        <ClosedRoom challenge={challenge} t={t} />
+      ) : !session ? (
         <>
           <p className="mt-8 text-lg leading-relaxed">
             {t(mixer ? "onsite.here.luma_lead" : "onsite.here.signin_lead")}

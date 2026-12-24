@@ -2,6 +2,7 @@ import { NextRequest } from "next/server"
 import { ZodError } from "zod"
 import { mixerCardSchema } from "@/lib/api/input"
 import { ok, zodError, badRequest, unauthorized, unavailable } from "@/lib/api/respond"
+import { followOnAtlas } from "@/lib/atlas/sync"
 import { getSession } from "@/lib/auth/session"
 import { persistListing, PERSIST_UNAVAILABLE_MESSAGE, ensureOwnedListing } from "@/lib/db/durable"
 import { getProfilesByEmail, saveProfile } from "@/lib/db/profiles"
@@ -56,6 +57,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     return unavailable(PERSIST_UNAVAILABLE_MESSAGE)
   }
 
+  followOnAtlas(session.email)
   return ok({
     hidden: updated.visibility === "hidden",
     name: updated.org_name,

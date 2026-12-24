@@ -1,32 +1,22 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { resolveDemoCity, resolveDemoEmail, verifyDemoSecret, DEMO_EMAIL } from "@/lib/auth/demo"
 
-const original = process.env.DEMO_SECRET
-
-afterEach(() => {
-  if (original === undefined) delete process.env.DEMO_SECRET
-  else process.env.DEMO_SECRET = original
-})
+afterEach(() => vi.unstubAllEnvs())
 
 describe("verifyDemoSecret", () => {
-  it("accepts FSRM2026! when DEMO_SECRET is unset", () => {
-    delete process.env.DEMO_SECRET
-    expect(verifyDemoSecret("FSRM2026!")).toBe(true)
-    expect(verifyDemoSecret("password123")).toBe(false)
-    expect(verifyDemoSecret("nope")).toBe(false)
-  })
-
-  it("still accepts FSRM2026! when DEMO_SECRET is a different value", () => {
-    process.env.DEMO_SECRET = "rotated-demo-secret"
-    expect(verifyDemoSecret("FSRM2026!")).toBe(true)
-    expect(verifyDemoSecret("rotated-demo-secret")).toBe(true)
-    expect(verifyDemoSecret("password123")).toBe(false)
-  })
-
-  it("trims accidental whitespace around the submitted secret", () => {
-    delete process.env.DEMO_SECRET
-    expect(verifyDemoSecret("  FSRM2026!  ")).toBe(true)
+  it("has a local default that production refuses", () => {
+    vi.stubEnv("DEMO_SECRET", "")
+    expect(verifyDemoSecret("local-demo")).toBe(true)
+    vi.stubEnv("NODE_ENV", "production")
+    expect(verifyDemoSecret("local-demo")).toBe(false)
     expect(verifyDemoSecret("")).toBe(false)
+  })
+
+  it("accepts only the configured secret, with stray spaces forgiven", () => {
+    vi.stubEnv("DEMO_SECRET", "rotated-secret")
+    expect(verifyDemoSecret("  rotated-secret  ")).toBe(true)
+    expect(verifyDemoSecret("local-demo")).toBe(false)
+    expect(verifyDemoSecret("FSRM")).toBe(false)
   })
 })
 
